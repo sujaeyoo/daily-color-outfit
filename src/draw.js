@@ -20,6 +20,7 @@ const Draw = (() => {
       else if (x.m==='데님') { w=5;h=5;tr='rotate(38)';b=`<path d="M0 1H5" stroke="${c2}" stroke-width="1" opacity=".32"/><path d="M0 3.4H5" stroke="${c1}" stroke-width=".8" opacity=".22"/>`; }
       else if (['knit','turtle','half','cardi','polo','scarf','bean'].includes(Engine.TYPES[slot][x.t].g)) { w=9;h=8;b=`<path d="M0 0L4.5 5L9 0M0 8L4.5 13L9 8" fill="none" stroke="${c1}" stroke-width="1.2" opacity=".38"/><path d="M0 3L4.5 8L9 3" fill="none" stroke="${c2}" stroke-width=".9" opacity=".26"/>`; }
       else if (x.m==='트위드'||x.m==='플란넬'||(x.m==='울'&&slot==='outer')||(x.m==='캐시미어'&&slot==='outer')) { w=11;h=11;tr='rotate(24)';b=`<path d="M1 2h3M6 5h3M2 8h2M8 9h2" stroke="${c2}" stroke-width="1" opacity=".34"/><path d="M5 1h2M1 5h2M6 8h2" stroke="${c1}" stroke-width="1" opacity=".4"/>`; }
+      else if (x.m==='플리스') { w=15;h=14;b=`<path d="M2 5a3 3 0 1 1 4 2M9 3a2.6 2.6 0 1 1 3 3M6 12a2.8 2.8 0 1 1 4-1" fill="none" stroke="${c1}" stroke-width="1.6" opacity=".5"/><path d="M4 9h.1M12 9h.1M1 13h.1" stroke="${c2}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`; }
       else if (x.m==='폴리에스터') { w=11;h=10;b=`<path d="M1.5 0V10" stroke="${c1}" stroke-width="2.4" opacity=".5"/><path d="M5.5 0V10" stroke="${c2}" stroke-width="3" opacity=".4"/>`; }
       else if (x.m==='캔버스'||x.m==='린넨') { w=6;h=6;b=`<path d="M0 1.5H6M0 4.5H6" stroke="${c1}" stroke-width=".8" opacity=".25"/><path d="M1.5 0V6M4.5 0V6" stroke="${c2}" stroke-width=".8" opacity=".3"/>`; }
       else return null; return pat('t'+slot,w,h,b,tr); };
@@ -75,9 +76,10 @@ const Draw = (() => {
       return cloth('top',x,d,fold,e); };
 
     // ---- 아우터 ----
-    const outer = x => { const g=Engine.TYPES.outer[x.t].g, t=tone(hexOf(x)), H={long:706,coat:690,field:560,blazer:486,chore:470,cardi:470}[g]||440, long=H>600, fb=long?296:H>500?312:322, sb=long?206:230;
-      const rib=g==='ma1', pf=g==='puffer';
+    const outer = x => { const g=Engine.TYPES.outer[x.t].g, t=tone(hexOf(x)), H={long:706,coat:690,dcoat:690,lpuff:712,duffle:610,pea:496,hoodz:462,field:560,blazer:486,chore:470,cardi:470}[g]||440, long=H>600, fb=long?296:H>500?312:322, sb=long?206:230;
+      const rib=g==='ma1'||g==='varsi'||g==='hoodz', pf=g==='puffer'||g==='lpuff', hd=['lpuff','duffle','hoodz'].includes(g);
       const d=`M328 84L244 108C${pf?'176 122 144 200 132 320':'186 128 160 210 146 330'}L${pf?'132 414':'136 414'}${pf?'C150 428 180 430 200 424':'L198 428'}C212 360 226 300 238 258${long?`C234 420 220 580 ${sb} ${H}`:`L${sb} ${H}`}L${fb} ${H+8}C${fb+8} ${H-160} 334 300 337 150Z`;
+      const vd=`M328 84L262 104C246 122 240 134 240 160C246 196 242 230 238 258L${sb} ${H}L${fb} ${H+8}C${fb+8} ${H-160} 334 300 337 150Z`;
       const fold=`<path d="M196 160C176 240 166 320 160 410" stroke="HI" stroke-width="17" opacity=".42"/><path d="M240 250C226 320 214 370 204 424" stroke="LO" stroke-width="13" opacity=".6"/><path d="M262 160C284 200 300 210 334 212" stroke="LO" stroke-width="13" opacity=".42"/><path d="M250 300C280 320 300 326 330 318" stroke="LO" stroke-width="13" opacity=".4"/><path d="M286 130C280 220 274 320 268 ${H}" stroke="HI" stroke-width="18" opacity=".34"/>${long?`<path d="M250 440C244 540 236 620 232 700" stroke="LO" stroke-width="16" opacity=".5"/><path d="M290 460C284 560 272 640 266 700" stroke="HI" stroke-width="14" opacity=".32"/>`:''}`;
       let e = g==='long'?`<path d="M322 92C290 130 262 190 238 258" ${st}/>`:`<path d="M262 122C246 160 240 210 238 258" ${st}/>`;
       const zip=`<path d="M335 152C332 300 ${fb+6} ${H-120} ${fb-1} ${H+4}" fill="none" stroke="#a9a9a6" stroke-width="3" stroke-dasharray="3 2"/>`;
@@ -85,6 +87,18 @@ const Draw = (() => {
       const cuff=rib||g==='cardi'?`<path d="M140 388L204 402" ${st}/><path d="M146 392V412M158 394V416M170 397V420M182 400V422M192 402V424" ${st} opacity=".6"/>`:`<path d="M140 392L202 406" ${st}/>`;
       if (g==='blou') e+=zip+cuff+`<path d="M231 414H323" ${st}/><path d="M262 330L286 384" ${st} stroke-width="3"/>`;
       if (g==='ma1') e+=zip+cuff+`<path d="M231 408H323" ${st}/><path d="${[240,252,264,276,288,300,312].map(v=>`M${v} 412V440`).join('')}" ${st} opacity=".6"/><path d="M258 336L290 380" ${st} stroke-width="3"/><path d="M168 226H196V262H164Z" ${st}/>`;
+      const ribs=`<path d="M231 ${H-32}H323" ${st}/><path d="${[240,252,264,276,288,300,312].map(v=>`M${v} ${H-28}V${H}`).join('')}" ${st} opacity=".6"/>`;
+      const lines=(ys,w,o)=>`<path d="${ys.map(y=>`M${(y>420?236-(y-420)*.09:238)+8} ${y}C268 ${y+w} 302 ${y+w} ${336-Math.max(0,y-160)*.075} ${y+4}`).join('')}" fill="none" stroke="LO" stroke-width="${o}" stroke-linecap="round"/>`;
+      if (g==='lpuff') e+=lines([430,496,562,628,690],15,4.5);
+      if (g==='light') e+=zip+cuff+lines([140,170,200,230,260,290,320,350,380,410],7,2.6)+`<path d="M188 180L240 200M174 212L234 230M164 244L228 262M156 276L220 294M150 308L214 326M146 340L208 358M141 370L204 388" fill="none" stroke="LO" stroke-width="2.6" stroke-linecap="round"/>`;
+      if (g==='vest') e=zip+lines([166,218,270,322,374,420],14,4.2);
+      if (g==='hoodz') e+=zip+cuff+ribs+`<path d="M250 420L262 338H318" ${st}/><path d="M318 176C314 210 314 230 316 262" fill="none" stroke="#e8e6e0" stroke-width="4" stroke-linecap="round"/>`;
+      if (g==='fleece') e+=zip+`<path d="M140 392L202 406" ${st}/><path d="M252 198H312V204L310 258H254Z" fill="${mix(t.f,'#000000',.32)}" stroke="LN" stroke-width="1.8"/><path d="M250 198H314V212H250Z" fill="${mix(t.f,'#000000',.45)}"/><path d="M262 340L284 392" ${st} stroke-width="3"/>`;
+      if (g==='varsi') e=`<path d="M262 96L244 108C186 128 160 210 146 330L136 414L198 428C212 360 226 300 238 258C240 210 246 160 262 122Z" fill="#e9e3d6"/><path d="M196 160C176 240 166 320 160 410" fill="none" stroke="#fff" stroke-width="10" opacity=".5"/><path d="M262 122C246 160 240 210 238 258" ${st}/><path d="M143 386L206 400L198 428L136 414Z" fill="FF" stroke="LN" stroke-width="1.6"/><path d="M141 396L203 410" stroke="#e9e3d6" stroke-width="3.4"/>`+ribs+`<path d="M231 424H321" stroke="#e9e3d6" stroke-width="3.4"/><path d="M262 324L286 376" fill="none" stroke="#e9e3d6" stroke-width="7" stroke-linecap="round"/>`+btn([190,240,290,340,390]).replace(/fill="LO"/g,'fill="#e9e3d6"');
+      const two=(ys)=>ys.map(y=>`<circle cx="312" cy="${y}" r="5.8" fill="LO" stroke="LN" stroke-width="1.4"/><circle cx="${268-(y-300)*.03}" cy="${y}" r="5.8" fill="LO" stroke="LN" stroke-width="1.4"/>`).join('');
+      if (g==='dcoat') e+=cuff+`<path d="M232 452H286V470H232Z" ${st}/>`+two([318,366,414]);
+      if (g==='pea') e+=cuff+`<path d="M250 392L262 440" ${st} stroke-width="3.4"/>`+two([292,340,388,436]);
+      if (g==='duffle') e+=cuff+`<path d="M238 430H304V530H234Z" ${st}/><path d="M236 448H305" ${st}/>`+[206,276,346,416].map(y=>`<path d="M282 ${y}H332" stroke="#d9c39a" stroke-width="3.4"/><path d="M302 ${y}H324" stroke="#7a5638" stroke-width="8.5" stroke-linecap="round"/>`).join('');
       if (pf) e+=zip+`<path d="M238 168C270 184 304 184 336 176M238 232C270 248 304 248 335 240M236 298C268 314 302 314 331 306M234 364C266 380 300 380 327 372M182 188C198 200 224 204 246 198M160 250C182 262 208 264 230 260M146 318C170 330 194 332 216 326M136 384C158 394 182 396 204 392" fill="none" stroke="LO" stroke-width="4.5" stroke-linecap="round"/><path d="M240 176C270 192 304 192 334 184M238 240C270 256 304 256 333 248M236 306C268 322 302 322 329 314" fill="none" stroke="HI" stroke-width="3" opacity=".5"/>`;
       const fur=x.c==='black'||x.c==='charcoal'?'#4b4846':'#cbb79d';
       if (g==='must') e+=cuff+`<path d="M337 150C334 300 ${fb+8} ${H-160} ${fb+1} ${H+6}" fill="none" stroke="${fur}" stroke-width="15" stroke-linecap="round"/><path d="M138 408L200 422" stroke="${fur}" stroke-width="15" stroke-linecap="round"/><path d="M262 330L286 384" ${st} stroke-width="3"/><path d="M286 124C284 230 280 330 276 440" ${st}/>`;
@@ -94,11 +108,12 @@ const Draw = (() => {
       if (g==='long') e+=cuff+`<path d="M256 390L280 456" ${st} stroke-width="3.4"/><path d="M150 372L196 384" ${st}/>`+btn([176,246,316,386]);
       if (g==='chore') e+=cuff+`<path d="M242 340H308V432H240Z" ${st}/><path d="M242 352H308" ${dash}/><path d="M258 190H310V252H258Z" ${st}/><path d="M258 202H310" ${dash}/>`+btn([176,246,316,386]);
       if (g==='cardi') e+=cuff+`<path d="M230 444H321" ${st}/><path d="${[240,252,264,276,288,300,312].map(v=>`M${v} 448V474`).join('')}" ${st} opacity=".6"/>`+btn([230,290,350,410]);
-      const panel=cloth('outer',x,d,fold,e);
+      const panel=cloth('outer',x,g==='vest'?vd:d,fold,e);
       // 뒷목 안감, 깃
-      const back=`<path d="M328 84C340 70 400 70 412 84L404 128C390 140 350 140 336 128Z" fill="${t.lo}"/>`;
+      const hood=hd?`<path d="M292 118C280 48 320 18 370 18C420 18 460 48 448 118C424 150 316 150 292 118Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/><path d="M318 104C310 62 336 40 370 40C404 40 430 62 422 104C400 126 340 126 318 104Z" fill="${t.lo}" stroke="${t.ln}" stroke-width="1.4"/>`:'';
+      const back=hood+`<path d="M328 84C340 70 400 70 412 84L404 128C390 140 350 140 336 128Z" fill="${t.lo}"/>`;
       const F=(s)=>s.replace(/LN/g,t.ln).replace(/FF/g,g==='must'?fur:t.f).replace(/LO/g,t.lo);
-      const col = {blazer:'M330 80C322 92 318 104 316 118L282 150L300 168L288 184L331 330C338 250 338 190 344 120Z', coat:'M330 78C318 92 312 106 310 122L270 158L292 178L278 198L322 336C334 250 336 190 344 120Z', cardi:'M330 82L320 92C324 140 326 180 330 230L340 232C338 180 340 130 344 104Z', ma1:'M330 78C318 86 312 96 312 108C322 126 332 140 340 156L352 142C344 120 342 104 346 88Z', puffer:'M334 58C312 62 300 84 302 112C314 134 326 146 338 160L352 138C344 112 344 84 352 62Z', must:'M330 66C306 74 288 100 286 130C300 156 316 172 336 182L350 146C342 118 344 90 350 70Z'}[g] || 'M330 74C312 82 300 96 296 114C304 140 312 156 322 172L350 132C342 114 342 94 348 78Z';
+      const col = {blazer:'M330 80C322 92 318 104 316 118L282 150L300 168L288 184L331 330C338 250 338 190 344 120Z', coat:'M330 78C318 92 312 106 310 122L270 158L292 178L278 198L322 336C334 250 336 190 344 120Z', cardi:'M330 82L320 92C324 140 326 180 330 230L340 232C338 180 340 130 344 104Z', ma1:'M330 78C318 86 312 96 312 108C322 126 332 140 340 156L352 142C344 120 342 104 346 88Z', puffer:'M334 58C312 62 300 84 302 112C314 134 326 146 338 160L352 138C344 112 344 84 352 62Z', must:'M330 66C306 74 288 100 286 130C300 156 316 172 336 182L350 146C342 118 344 90 350 70Z'}[{lpuff:'puffer',light:'ma1',vest:'puffer',varsi:'ma1',dcoat:'coat',pea:'coat',fleece:'puffer'}[g]||g] || (hd ? 'M322 92C304 98 292 108 290 122C304 142 320 152 338 162L350 136C340 120 332 108 334 92Z' : '') || 'M330 74C312 82 300 96 296 114C304 140 312 156 322 172L350 132C342 114 342 94 348 78Z';
       return back+both(panel)+both(F(`<path d="${col}" fill="FF" stroke="LN" stroke-width="1.8" stroke-linejoin="round"/>`)); };
 
     // ---- 목도리 ----
@@ -173,7 +188,7 @@ const Draw = (() => {
     const tk=o.top&&TUCK[Engine.TYPES.top[o.top.t].g], parts={};
     if (o.bottom) parts.bottom=bottom(o.bottom);
     if (o.belt&&tk) parts.belt=beltOn(o.belt);
-    if (o.top) parts.top=top(o.top,!o.outer);
+    if (o.top) parts.top=top(o.top,!o.outer||o.outer.t==='vest');
     if (o.outer) parts.outer=outer(o.outer);
     if (o.scarf) parts.scarf=scarf(o.scarf);
     if (o.bag) parts.bag=bag(o.bag);
@@ -191,9 +206,9 @@ const Draw = (() => {
   // 고정 표시(시침핀)를 꽂을 위치
   const PIN = {outer:[196,214],top:[370,214],bottom:[300,660],shoes:[108,690],bag:[600,520],scarf:[334,250],hat:[628,88],belt:[96,540],inner:[622,800]};
   // 종류 고르기 화면에서 한 칸만 잘라 보여 줄 때의 범위
-  const BOX = {outer:'110 60 520 670',top:'140 26 460 432',bottom:'212 384 316 512',shoes:'24 620 210 272',bag:'470 376 270 330',scarf:'280 50 200 300',hat:'536 46 184 156',belt:'44 500 104 120',inner:'530 740 184 150'};
+  const BOX = {outer:'110 10 520 722',top:'140 26 460 432',bottom:'212 384 316 512',shoes:'24 620 210 272',bag:'470 376 270 330',scarf:'280 50 200 300',hat:'536 46 184 156',belt:'44 500 104 120',inner:'530 740 184 150'};
   // 긴 아우터가 아니면 윗부분만 크게 보여 준다
-  const box = (k,t) => k==='outer' && !['balma','coat','trench','field'].includes(t) ? '110 60 520 470' : BOX[k];
+  const box = (k,t) => k==='outer' && !['balma','coat','trench','field','dcoat','lpuff','duffle'].includes(t) ? '110 24 520 500' : BOX[k];
   return {svg,PIN,BOX,box,mix};
 })();
 if (typeof module!=='undefined') module.exports=Draw;
