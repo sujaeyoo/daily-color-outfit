@@ -17,7 +17,7 @@ const Draw = (() => {
     const texture = (slot,x,t) => { if (lite) return null; const k=id+slot; let b,w,h,tr='';
       const c1=t.lo,c2=t.hi;
       if (x.m==='코듀로이') { w=7;h=10;b=`<path d="M1 0V10" stroke="${c1}" stroke-width="2.2" opacity=".55"/><path d="M4.4 0V10" stroke="${c2}" stroke-width="1.6" opacity=".35"/>`; }
-      else if (x.m==='데님') { w=5;h=5;tr='rotate(38)';b=`<path d="M0 1H5" stroke="${c2}" stroke-width="1" opacity=".32"/><path d="M0 3.4H5" stroke="${c1}" stroke-width=".8" opacity=".22"/>`; }
+      else if (Engine.WASH[x.m]) { w=5;h=5;tr='rotate(38)';b=`<path d="M0 1H5" stroke="${c2}" stroke-width="1" opacity=".32"/><path d="M0 3.4H5" stroke="${c1}" stroke-width=".8" opacity=".22"/>`; }
       else if (['knit','turtle','half','cardi','polo','scarf','bean','cable','kvest','short','neck'].includes(Engine.TYPES[slot][x.t].g)) { w=9;h=8;b=`<path d="M0 0L4.5 5L9 0M0 8L4.5 13L9 8" fill="none" stroke="${c1}" stroke-width="1.2" opacity=".38"/><path d="M0 3L4.5 8L9 3" fill="none" stroke="${c2}" stroke-width=".9" opacity=".26"/>`; }
       else if (x.m==='트위드'||x.m==='플란넬'||(x.m==='울'&&slot==='outer')||(x.m==='캐시미어'&&slot==='outer')) { w=11;h=11;tr='rotate(24)';b=`<path d="M1 2h3M6 5h3M2 8h2M8 9h2" stroke="${c2}" stroke-width="1" opacity=".34"/><path d="M5 1h2M1 5h2M6 8h2" stroke="${c1}" stroke-width="1" opacity=".4"/>`; }
       else if (x.m==='플리스') { w=15;h=14;b=`<path d="M2 5a3 3 0 1 1 4 2M9 3a2.6 2.6 0 1 1 3 3M6 12a2.8 2.8 0 1 1 4-1" fill="none" stroke="${c1}" stroke-width="1.6" opacity=".5"/><path d="M4 9h.1M12 9h.1M1 13h.1" stroke="${c2}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`; }
@@ -32,6 +32,14 @@ const Draw = (() => {
       if (c.id==='mcheck') return pat('p'+slot,34,34,`<path d="M0 0H34V34H0Z" fill="#222226"/><path d="M0 9H34M9 0V34" stroke="#d9d8d4" stroke-width="3.4" opacity=".85"/><path d="M0 16H34M16 0V34" stroke="#d9d8d4" stroke-width="1.4" opacity=".7"/>`);
       return c.h; };
     const hexOf = x => ({bstripe:'#dfe7ef',mstripe:'#2a2a2d',mcheck:'#2a2a2d'})[x.c]||C[x.c].h;
+    // 데님 워싱: 물 빠진 자리를 밝게 번지게 그린다. P는 [cx,cy,rx,ry,세기]
+    const fade = (x,P) => { const f={'워싱 데님':.42,'강한 워싱 데님':.8,'찢어진 데님':.6}[x.m]; if (!f||['cream','white'].includes(x.c)) return ''; const L=C[x.c].L, q=f*(L<22?.62:L<60?.72:.95), g=id+'w'+(nclip++);
+      defs.push(`<radialGradient id="${g}"><stop offset="0" stop-color="#eef2f5" stop-opacity="${q.toFixed(2)}"/><stop offset=".45" stop-color="#eef2f5" stop-opacity="${(q*.62).toFixed(2)}"/><stop offset="1" stop-color="#eef2f5" stop-opacity="0"/></radialGradient>`);
+      return P.map(([a,b,c,d,o=1])=>`<ellipse cx="${a}" cy="${b}" rx="${c}" ry="${d}" fill="url(#${g})" opacity="${o}"/>`).join(''); };
+    const whisk = (x,d) => ['강한 워싱 데님','찢어진 데님'].includes(x.m)&&!['cream','white'].includes(x.c) ? `<path d="${d}" fill="none" stroke="#eef2f5" stroke-width="7" stroke-linecap="round" opacity="${C[x.c].L<60?.13:.3}"/>` : '';
+    // 찢어진 곳: 안쪽 그늘과 가로 실
+    const rip = (x,a,y,w,h) => { if (x.m!=='찢어진 데님') return ''; const fr=C[x.c].L<60?'#d9dde0':'#f6f7f7'; let th=''; for (let v=-h+4,i=0;v<h-1;v+=4.6,i++) { const q=w*(.94-.42*Math.abs(v/h)), o=(i%3-1)*3; th+=`M${(a-q+o).toFixed(1)} ${(y+v).toFixed(1)}Q${a+o} ${(y+v+(i%2?2.4:-1.6)).toFixed(1)} ${(a+q+o*.4).toFixed(1)} ${(y+v+(i%2?1:-1)).toFixed(1)}`; }
+      return `<path d="M${a-w} ${y-h*.5}L${a-w*.5} ${y-h}L${a+w*.2} ${y-h*.86}L${a+w*.8} ${y-h}L${a+w} ${y-h*.2}L${a+w*.86} ${y+h*.7}L${a+w*.3} ${y+h}L${a-w*.4} ${y+h*.84}L${a-w*.9} ${y+h*.6}Z" fill="LO"/><path d="${th}" fill="none" stroke="${fr}" stroke-width="2.4" opacity=".9"/>`; };
     // 몸판 하나: 바탕, 질감, 주름, 외곽선
     const cloth = (slot,x,d,folds='',extra='') => { const t=tone(hexOf(x)), tx=texture(slot,x,t), cid=id+'c'+(nclip++); if (!lite) defs.push(`<clipPath id="${cid}"><path d="${d}"/></clipPath>`);
       return `<path d="${d}" fill="${paint(slot,x)}"/>${tx?`<path d="${d}" fill="${tx}"/>`:''}${lite?'':`<g clip-path="url(#${cid})"><g filter="url(#${id}b)" fill="none" stroke-linecap="round">${folds.replace(/LO/g,t.lo).replace(/HI/g,t.hi)}</g></g>`}${extra.replace(/LO/g,t.lo).replace(/HI/g,t.hi).replace(/LN/g,t.ln).replace(/FF/g,t.f)}<path d="${d}" fill="none" stroke="${t.lo}" stroke-width="1.6" stroke-linejoin="round"/>`; };
@@ -44,6 +52,7 @@ const Draw = (() => {
       const fold = sh ? both(`<path d="M300 430C290 500 280 560 262 620" stroke="LO" stroke-width="14" opacity=".45"/><path d="M335 470C325 530 322 580 318 630" stroke="HI" stroke-width="12" opacity=".5"/>`)
         : both(`<path d="M240 600C280 620 310 612 362 590" stroke="LO" stroke-width="13" opacity=".5"/><path d="M236 640C280 664 316 654 356 640" stroke="HI" stroke-width="11" opacity=".5"/><path d="M234 720C270 742 310 738 350 716" stroke="LO" stroke-width="12" opacity=".5"/><path d="M234 758C270 780 310 776 350 756" stroke="HI" stroke-width="11" opacity=".45"/><path d="M240 820C280 838 310 834 348 822" stroke="LO" stroke-width="10" opacity=".45"/><path d="M250 470C236 600 226 700 238 880" stroke="LO" stroke-width="16" opacity=".42"/><path d="M306 440C296 560 290 700 296 870" stroke="HI" stroke-width="${x.m==='데님'?34:16}" opacity="${x.m==='데님'?.55:.32}"/>`)+`<path d="M340 470C356 500 384 500 400 470" stroke="LO" stroke-width="9" opacity=".5"/>`;
       let e=`<path d="M284 398H456V418H282Z" fill="LO" opacity=".25"/><path d="M282 420H458" ${st}/><path d="M370 420C371 470 372 510 370 562" ${st}/>`;
+      if (Engine.WASH[x.m]) e = both(sh?fade(x,[[302,540,34,88]])+whisk(x,'M352 470L312 488M350 488L306 510M348 506L310 528'):fade(x,[[302,560,36,130],[300,676,30,46,.7]])+whisk(x,'M352 476L312 494M350 494L306 516M348 512L310 534M330 690L286 700M328 708L286 716'))+(sh?rip(x,300,560,26,15)+rip(x,446,584,14,6):rip(x,302,648,33,25)+rip(x,440,672,27,9)+rip(x,446,540,15,6))+e;
       const hem = sh?`<path d="M242 616L353 630" ${dash}/>`:`<path d="M245 870L350 878" ${dash}/>`;
       if (g==='denim') e+=both(`<path d="M296 420C298 446 288 458 274 460" ${st}/><path d="M300 420C302 450 290 463 273 465" ${dash}/>${hem}<path d="M300 398V420M340 398V420" ${st}/>`)+`<path d="M382 422C384 460 384 488 372 508" ${dash}/><circle cx="370" cy="409" r="4.6" fill="#b08a55"/>`;
       const ela=both(`<path d="${[292,304,316,328,340,352].map(v=>`M${v} 402V416`).join('')}" ${st} opacity=".7"/>`), cord=`<path d="M364 416C358 440 360 452 356 466M376 416C382 440 380 452 385 462" ${st}/>`;
@@ -87,6 +96,7 @@ const Draw = (() => {
       if (g==='shirt'||g==='shirtS'||g==='dress') e+=`<path d="M361 116V${by}M379 116V${by}" ${st}/>`+Array.from({length:6},(_,i)=>`<circle cx="370" cy="${140+i*48}" r="3.6" fill="#f4f2ec" stroke="LO"/>`).join('')+shirtCollar+(g==='dress'?'':`<path d="M406 188H452V232L429 243L406 232Z" ${st}/>`)+cuffs;
       if (g==='polo'||g==='poloS') e+=placket(190,2)+shirtCollar+cuffs;
       if (g==='hood') e=`<path d="M306 104C296 60 326 30 370 30C414 30 444 60 434 104C412 142 328 142 306 104Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M330 96C326 66 346 52 370 52C394 52 414 66 410 96C396 122 344 122 330 96Z" fill="LO"/>`+e+`<path d="M352 124C348 160 352 176 348 196M388 124C392 158 387 172 392 190" fill="none" stroke="HI" stroke-width="4" stroke-linecap="round"/><path d="M292 420L310 330H430L448 420" ${st}/>`+cuffs+hemRib;
+      if (Engine.WASH[x.m]) e=both(fade(x,[[300,250,34,110,.8],...(sleeves&&!short?[[198,240,20,80]]:[])]))+e;
       return cloth('top',x,d,fold,e); };
 
     // ---- 아우터 ----
@@ -96,6 +106,7 @@ const Draw = (() => {
       const vd=`M328 84L262 104C246 122 240 134 240 160C246 196 242 230 238 258L${sb} ${H}L${fb} ${H+8}C${fb+8} ${H-160} 334 300 337 150Z`;
       const fold=`<path d="M196 160C176 240 166 320 160 410" stroke="HI" stroke-width="17" opacity=".42"/><path d="M240 250C226 320 214 370 204 424" stroke="LO" stroke-width="13" opacity=".6"/><path d="M262 160C284 200 300 210 334 212" stroke="LO" stroke-width="13" opacity=".42"/><path d="M250 300C280 320 300 326 330 318" stroke="LO" stroke-width="13" opacity=".4"/><path d="M286 130C280 220 274 320 268 ${H}" stroke="HI" stroke-width="18" opacity=".34"/>${long?`<path d="M250 440C244 540 236 620 232 700" stroke="LO" stroke-width="16" opacity=".5"/><path d="M290 460C284 560 272 640 266 700" stroke="HI" stroke-width="14" opacity=".32"/>`:''}`;
       let e = g==='long'?`<path d="M322 92C290 130 262 190 238 258" ${st}/>`:`<path d="M262 122C246 160 240 210 238 258" ${st}/>`;
+      if (Engine.WASH[x.m]) e=fade(x,[[282,300,28,110,.9],[190,240,22,90],[270,146,34,26,.7]])+e;
       const zip=`<path d="M335 152C332 300 ${fb+6} ${H-120} ${fb-1} ${H+4}" fill="none" stroke="#a9a9a6" stroke-width="3" stroke-dasharray="3 2"/>`;
       const btn=(ys)=>ys.map(y=>`<circle cx="${g==='cardi'?328-(y-200)*.02:316-(long?(y-200)*.05:0)}" cy="${y}" r="5.4" fill="LO" stroke="LN" stroke-width="1.4"/>`).join('');
       const cuff=rib||g==='cardi'?`<path d="M140 388L204 402" ${st}/><path d="M146 392V412M158 394V416M170 397V420M182 400V422M192 402V424" ${st} opacity=".6"/>`:`<path d="M140 392L202 406" ${st}/>`;
