@@ -55,6 +55,8 @@ const Engine = (() => {
     inner: {
       heat:  T('히트텍',2,[-30,9],'min biz ame st','black oat grey white','기능성','fold'),
       tee:   T('이너 티셔츠',2,[8,24],'min biz ame st','white black grey','면','fold'),
+      vneck: T('브이넥 이너',2,[5,28],'min biz','grey white oat black','면 기능성','foldv',.5),
+      slv:   T('민소매 이너',2,[12,32],'min biz ame st','white grey black','면 기능성','folds',.4),
     },
     outer: {
       balma: T('발마칸 코트',4,[-6,12],'min biz','navy charcoal grey black dbrown camel beige khaki','울 캐시미어','long',1.2),
@@ -84,31 +86,47 @@ const Engine = (() => {
     },
     top: {
       knit:  T('라운드 니트',3.6,[-30,18],'min biz ame','black charcoal grey lgrey cream oat beige camel brown dbrown khaki navy sky blue burgundy green mustard rust red pink lilac sage butter plum','울 캐시미어 면','knit',1.4),
+      cable: T('케이블 니트',3,[-30,11],'ame min','cream oat navy grey charcoal khaki green beige','울 캐시미어','cable',.6),
+      kvest: T('니트 조끼',3.6,[8,20],'biz min ame','navy grey charcoal cream beige dbrown khaki burgundy green','울 면','kvest',.4),
       turtle:T('터틀넥',3.8,[-30,10],'min biz','black charcoal grey cream oat dbrown navy khaki burgundy camel','울 캐시미어','turtle'),
       half:  T('하프집 니트',3,[-30,14],'min ame biz','oat grey charcoal navy cream dbrown khaki black','울 면','half'),
       henley:T('헨리넥',2.4,[-5,20],'ame min','black dbrown cream grey khaki navy oat white','면','henley'),
       pleat: T('플리츠 헨리넥',2.8,[4,27],'min st','black charcoal grey cream white navy khaki dbrown beige lilac sage','폴리에스터','pleat',.9),
       ox:    T('옥스퍼드 셔츠',4.2,[3,24],'biz min','white sky bstripe pink lilac butter sage cream lgrey navy black','면','shirt',1.2),
+      dress: T('드레스 셔츠',4.8,[3,27],'biz min','white sky bstripe pink lilac cream','면','dress',.8),
+      lshirt:T('린넨 셔츠',3,[18,33],'min ame biz','white sky cream beige navy khaki lilac sage black','린넨','shirt',.8),
       dshirt:T('데님 셔츠',2.6,[3,22],'ame','mdenim ldenim ddenim black','데님','shirt',.8),
       flan:  T('플란넬 셔츠',2.4,[0,18],'ame','khaki navy burgundy grey dbrown green charcoal','플란넬','shirt',.7),
       sweat: T('맨투맨',1.8,[-10,20],'st ame min','grey lgrey charcoal black cream navy khaki burgundy green dbrown oat','면','sweat'),
+      halfs: T('하프집 맨투맨',1.8,[-8,18],'st ame min','grey navy charcoal black cream green dbrown','면','halfs',.5),
+      rugby: T('럭비 셔츠',2.1,[5,21],'ame st','navy green burgundy black dbrown','면','rugby',.4),
       hood:  T('후디',1.4,[-10,19],'st','grey lgrey charcoal black cream navy khaki dbrown green burgundy','면','hood'),
       polo:  T('카라 니트',3.6,[10,25],'min biz','navy black cream dbrown khaki grey sky burgundy oat sage butter','면 울','polo'),
       ltee:  T('긴팔 티셔츠',1.8,[12,24],'st ame min','white black grey cream navy khaki charcoal','면','sweat'),
+      mock:  T('모크넥 티셔츠',2.6,[3,20],'min st biz','black white grey charcoal navy cream dbrown khaki','면','mock',.6),
+      breton:T('스트라이프 티셔츠',2.2,[11,25],'min ame','white cream navy black grey','면','breton',.5),
+      tank:  T('민소매',1.2,[27,45],'st','white black grey khaki navy','면','tank',.2),
       tee:   T('반팔 티셔츠',1.6,[21,45],'st ame min','white black grey cream navy khaki charcoal sky','면','tee',1.3),
       pique: T('피케 셔츠',3,[21,45],'min biz','navy white black cream khaki sky pink lilac sage butter','면','poloS'),
       sshirt:T('반팔 셔츠',3,[22,45],'min biz ame','white sky cream bstripe lilac butter sage pink navy khaki black','린넨 면','shirtS'),
     },
     bottom: {
       slacks:T('울 슬랙스',4.5,[-30,20],'min biz','charcoal grey black navy beige cream dbrown khaki lgrey','울 플란넬','slacks',1.4),
+      band:  T('밴딩 슬랙스',3.2,[3,27],'min st biz','black charcoal grey navy beige khaki dbrown','폴리에스터 울','band',.8),
       chino: T('치노 팬츠',3.2,[2,28],'min biz ame','beige khaki navy cream dbrown black charcoal grey oat','면','chino',1.2),
       denim: T('데님 팬츠',2.2,[-10,25],'min ame st','ldenim mdenim ddenim black cream charcoal grey white','데님','denim',1.4),
       cord:  T('코듀로이 팬츠',3,[-30,14],'ame min biz','dbrown brown beige khaki navy cream charcoal black burgundy','코듀로이','cord',.9),
       fatig: T('퍼티그 팬츠',2,[-2,26],'ame st','khaki black beige navy charcoal','면','fatig',.9),
+      cargo: T('카고 팬츠',1.7,[-3,28],'st ame','khaki black beige grey charcoal navy','면 나일론','cargo',.8),
+      carp:  T('카펜터 팬츠',1.9,[-5,25],'ame st','brown beige black khaki navy charcoal','면 캔버스','carp',.5),
+      jogger:T('조거 팬츠',1.2,[-10,23],'st','grey charcoal black navy cream lgrey khaki','면','jogger',.6),
+      para:  T('나일론 팬츠',1.5,[4,31],'st','black grey khaki beige navy charcoal','나일론','para',.5),
       track: T('트랙 팬츠',1.3,[-5,24],'st','black grey navy charcoal khaki','나일론 면','track',.6),
       summer:T('썸머 울 슬랙스',4.3,[20,45],'biz min','grey navy charcoal black beige khaki cream','썸머울','slacks',1.3),
       linen: T('린넨 팬츠',2.8,[22,45],'min ame','cream beige navy khaki white black','린넨','chino'),
       shorts:T('반바지',1.6,[25,45],'st ame min','beige khaki navy black grey cream','면 나일론','shorts'),
+      sshort:T('슬랙스 반바지',2.9,[24,45],'min biz','charcoal black navy beige grey khaki','썸머울 린넨','sshort',.7),
+      dshort:T('데님 반바지',1.5,[25,45],'st ame','mdenim ldenim ddenim black','데님','shorts',.6),
     },
     shoes: {
       sneak: T('레더 스니커즈',2.4,[-5,45],'min st biz','white black cream grey','가죽','sneak',1.1),
@@ -147,30 +165,47 @@ const Engine = (() => {
       pack:  T('백팩',2.2,[-30,45],'st biz ame','black navy khaki charcoal grey','나일론 가죽','pack'),
       cross: T('크로스백',2.2,[-30,45],'st ame min','black khaki charcoal dbrown navy beige','나일론 가죽','cross'),
       eco:   T('캔버스 백',1.8,[-30,45],'ame min','cream black navy khaki','캔버스','eco',.7),
+      mess:  T('메신저백',2.7,[-30,45],'ame biz st','black dbrown khaki navy charcoal brown','나일론 가죽 캔버스','mess',.6),
+      hobo:  T('숄더백',2.7,[-30,45],'min st','black dbrown charcoal khaki brown','가죽 나일론 스웨이드','hobo',.6),
+      sling: T('슬링백',1.6,[-30,45],'st ame','black khaki charcoal navy grey','나일론 가죽','sling',.5),
+      boston:T('보스턴백',2.8,[-30,45],'ame min biz','black dbrown navy khaki brown','가죽 나일론 캔버스','boston',.4),
+      clutch:T('클러치',3.8,[-30,45],'biz min','black dbrown navy charcoal','가죽','clutch',.3),
     },
     scarf: {
       muff:  T('머플러',3.4,[-30,9],'min biz ame st','black charcoal grey lgrey cream oat beige camel navy dbrown khaki burgundy green mustard red rust mstripe mcheck','울 캐시미어','scarf'),
+      thin:  T('얇은 스카프',3.2,[3,18],'min biz ame','navy charcoal grey beige cream burgundy khaki black dbrown','면 린넨 실크','thin',.5),
+      neck:  T('넥워머',1.7,[-30,4],'st ame','black charcoal grey navy cream khaki','울 플리스','neck',.3),
+      bandn: T('반다나',1.7,[6,30],'ame st','navy burgundy black red khaki cream','면','bandn',.3),
     },
     hat: {
       bean:  T('비니',1.8,[-30,11],'ame st min','black charcoal grey navy cream dbrown khaki burgundy red mustard','울','bean'),
       cap:   T('볼캡',1.6,[3,45],'st ame min','black navy khaki cream charcoal beige green burgundy','면','cap'),
       buck:  T('버킷햇',1.5,[8,45],'st ame','black khaki beige navy cream','면','buck',.6),
+      short: T('숏비니',1.7,[-10,17],'st ame','black charcoal navy grey cream khaki burgundy','울 면','short',.6),
+      camp:  T('캠프캡',1.5,[3,45],'st ame','black khaki navy beige cream charcoal','나일론 면','camp',.5),
+      flat:  T('헌팅캡',3,[-10,22],'ame biz min','charcoal grey black navy dbrown beige khaki','울 트위드 면','flat',.4),
+      beret: T('베레모',2.8,[-10,17],'min ame','black charcoal navy dbrown grey','울','beret',.12),
+      fedora:T('페도라',3.8,[-5,24],'biz min','charcoal black dbrown navy grey beige','울','fedora',.05),
+      trap:  T('귀달이 모자',1.5,[-30,0],'st ame','black khaki dbrown charcoal grey navy','나일론 울','trap',.5),
     },
     belt: {
       lea:   T('가죽 벨트',3.4,[-30,45],'min biz ame st','black dbrown brown','가죽','belt'),
       sue:   T('스웨이드 벨트',3,[-30,45],'ame biz','dbrown brown black','스웨이드','belt',.3),
+      mesh:  T('메쉬 벨트',2.8,[10,45],'min ame biz','black dbrown brown navy','가죽 캔버스','mesh',.3),
+      web:   T('웨빙 벨트',1.6,[-30,45],'st ame','black khaki navy beige','나일론 캔버스','web',.2),
     },
   };
   // 하위 카테고리. 여기 없는 칸은 종류를 나누지 않고 보여 준다
   const GROUPS = {
     outer: {코트:'balma coat dcoat pea duffle trench', 자켓:'blazer suede lea chore djack', 점퍼:'blou ma1 field wind fleece varsi hoodz', '패딩, 무스탕':'puffer lpuff light vest must', 가디건:'cardi'},
-    top:   {니트:'knit turtle half polo', 셔츠:'ox dshirt flan sshirt', 티셔츠:'henley pleat ltee tee pique', '맨투맨, 후디':'sweat hood'},
-    bottom:{슬랙스:'slacks summer', 면바지:'chino cord fatig linen', 데님:'denim', '편한 바지':'track shorts'},
+    top:   {니트:'knit turtle half cable polo kvest', 셔츠:'ox dress dshirt flan lshirt sshirt', 티셔츠:'henley pleat ltee mock breton rugby tee pique tank', '맨투맨, 후디':'sweat halfs hood'},
+    bottom:{슬랙스:'slacks band summer', 면바지:'chino cord fatig cargo carp linen', 데님:'denim', '편한 바지':'jogger track para', 반바지:'shorts sshort dshort'},
     shoes: {스니커즈:'sneak nb runner retro gat court jordan canvas high slip', 구두:'derby oxf loafer tassel monk boat', 부츠:'chukka wally chel zip work hike ugg', '슬리퍼, 샌들':'uggs clog croc mule sandal slide'},
+    bag:   {'손에 드는 가방':'tote brief eco boston clutch', '메는 가방':'pack cross mess hobo sling'},
   };
   for (const [k,G] of Object.entries(GROUPS)) { for (const [n,s] of Object.entries(G)) { G[n]=s.split(' '); G[n].forEach(t => TYPES[k][t].grp=n); } for (const t in TYPES[k]) if (!TYPES[k][t].grp) throw Error('묶음 없음 '+t); }
   // 고를 때 알아보기 쉽게 함께 보여 주는 대표 제품
-  const EX = {outer:{puffer:'노스페이스 눕시', lpuff:'벤치 파카', light:'유니클로 울트라 라이트 다운', ma1:'MA-1', field:'M-65', fleece:'파타고니아 레트로 X', varsi:'과잠', djack:'리바이스 트러커', trench:'매킨토시', dcoat:'단추 두 줄 롱 코트', duffle:'떡볶이 코트'}, shoes:{sneak:'커먼 프로젝트, 스탠 스미스', nb:'뉴발란스 990, 574', runner:'나이키 페가수스', retro:'오니츠카 타이거', gat:'아디다스 BW 아미', court:'에어 포스 1, 덩크 로우', jordan:'에어 조던 1 하이', canvas:'컨버스 로우', high:'컨버스 하이', slip:'반스 슬립온', derby:'닥터마틴 1461', chukka:'클락스 데저트 부츠', wally:'클락스 왈라비', work:'레드윙', ugg:'어그 클래식', uggs:'어그 타스만', croc:'크록스', clog:'버켄스탁 보스턴', sandal:'테바', slide:'아디다스 아딜렛'}};
+  const EX = {top:{kvest:'셔츠 위에 입기', breton:'세인트 제임스', pique:'라코스테', halfs:'하프집 스웨트셔츠'}, bottom:{fatig:'군용 작업 바지', carp:'칼하트 더블 니', jogger:'스웨트 팬츠', para:'파라슈트 팬츠', sshort:'버뮤다 팬츠', denim:'리바이스 501'}, bag:{eco:'에코백', sling:'한쪽으로 메는 작은 가방', hobo:'호보백', boston:'더플백'}, hat:{short:'워치캡', camp:'5패널 캡', flat:'플랫캡', trap:'트래퍼 햇'}, belt:{web:'천 벨트', mesh:'꼬임 벨트'}, outer:{puffer:'노스페이스 눕시', lpuff:'벤치 파카', light:'유니클로 울트라 라이트 다운', ma1:'MA-1', field:'M-65', fleece:'파타고니아 레트로 X', varsi:'과잠', djack:'리바이스 트러커', trench:'매킨토시', dcoat:'단추 두 줄 롱 코트', duffle:'떡볶이 코트'}, shoes:{sneak:'커먼 프로젝트, 스탠 스미스', nb:'뉴발란스 990, 574', runner:'나이키 페가수스', retro:'오니츠카 타이거', gat:'아디다스 BW 아미', court:'에어 포스 1, 덩크 로우', jordan:'에어 조던 1 하이', canvas:'컨버스 로우', high:'컨버스 하이', slip:'반스 슬립온', derby:'닥터마틴 1461', chukka:'클락스 데저트 부츠', wally:'클락스 왈라비', work:'레드윙', ugg:'어그 클래식', uggs:'어그 타스만', croc:'크록스', clog:'버켄스탁 보스턴', sandal:'테바', slide:'아디다스 아딜렛'}};
   for (const k in EX) for (const t in EX[k]) TYPES[k][t].ex=EX[k][t];
   const SLOTS = {inner:'이너', outer:'아우터', top:'상의', bottom:'하의', shoes:'신발', bag:'가방', scarf:'목도리', hat:'모자', belt:'벨트'};
   const OPTIONAL = ['inner','outer','bag','scarf','hat','belt'];
@@ -316,7 +351,8 @@ ggbl: lilac+navy pink+navy`;
   const BLK=['black','charcoal','navy'], BRN=['dbrown','brown','camel','burgundy'];
   const WARM={cream:1,oat:1,beige:1,camel:1,brown:1,dbrown:1,khaki:1,rust:1,mustard:1,burgundy:.6,green:.6,white:.3,black:.4,navy:.5,charcoal:.4,grey:.3,sky:.2,pink:.3,lilac:.2,sage:.8,butter:.9};
   const COOL={white:1,black:1,charcoal:1,grey:1,lgrey:1,navy:1,sky:1,blue:1,pink:.9,plum:1,burgundy:.8,bstripe:1,mstripe:1,mcheck:1,green:.6,cream:.5,dbrown:.4,khaki:.3,oat:.4,beige:.2,camel:.1,brown:.2,rust:.1,mustard:.1,lilac:1,sage:.5,butter:.3};
-  const TEX={울:'w',캐시미어:'w',플란넬:'fl',트위드:'tw',코듀로이:'co',데님:'d',면:'c',나일론:'n',가죽:'l',스웨이드:'s',린넨:'li',캔버스:'cv',썸머울:'sw',기능성:'t',폴리에스터:'p',플리스:'fe'};
+  const TEX={울:'w',캐시미어:'w',플란넬:'fl',트위드:'tw',코듀로이:'co',데님:'d',면:'c',나일론:'n',가죽:'l',스웨이드:'s',린넨:'li',캔버스:'cv',썸머울:'sw',기능성:'t',폴리에스터:'p',플리스:'fe',실크:'si'};
+  const SHEER=['ox','dress','lshirt','sshirt']; // 밝은 색이면 이너가 비치는 셔츠
   const inRange = (t,x) => t.r[0]<=x && x<=t.r[1];
   const tempOff = (t,x) => x<t.r[0] ? t.r[0]-x : x>t.r[1] ? x-t.r[1] : 0;
 
@@ -365,7 +401,7 @@ ggbl: lilac+navy pink+navy`;
     // 엄격한 조건부터 시도하고 후보가 없으면 상황, 스타일, 기온 순서로 조건을 푼다
     const core=['outer','top','bottom','shoes'].includes(slot), known=lk.c&&Object.values(TYPES[slot]).some(d=>d.c.includes(lk.c));
     const build = lv => { const L=[]; for (const [t,d] of Object.entries(TYPES[slot])) {
-      if (lk.t ? lk.t!==t : (lv<3&&!inRange(d,cx.temp)) || (lv<2&&cx.style!=='all'&&!d.s.includes(cx.style)&&slot!=='belt'&&slot!=='inner') || (lv<1&&core&&Math.abs(d.f-OCC[cx.occ].f)>2.2)) continue;
+      if (lk.t ? lk.t!==t : (lv<3&&!inRange(d,cx.temp)) || (lv<2&&cx.style!=='all'&&!d.s.includes(cx.style)&&slot!=='belt'&&slot!=='inner') || (lv<2&&cx.occ==='work'&&d.grp==='반바지') || (lv<1&&core&&Math.abs(d.f-OCC[cx.occ].f)>2.2)) continue;
       let tw=d.w*Math.exp(-(((d.f-OCC[cx.occ].f)/1.25)**2)/2); if (['inner','scarf','hat','belt'].includes(slot)) tw=d.w;
       for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { for (const mm of d.m) { if (lk.m&&lk.m!==mm) continue; L.push({c,t,m:mm,w:tw*COLORS[c].p/d.m.length}); } } } return L; };
     let L=[]; for (let lv=0;lv<3&&!L.length;lv++) L=build(lv); if (!L.length) L=build(3).sort((a,b)=>tempOff(TYPES[slot][a.t],cx.temp)-tempOff(TYPES[slot][b.t],cx.temp)); if (!L.length&&lk.m) return candidates(slot,cx,{...lk,m:undefined},closet);
@@ -391,7 +427,7 @@ ggbl: lilac+navy pink+navy`;
     return pen;
   }
   function beltFor(o,cands) { const br=[o.shoes,o.bag].filter(x=>x&&['가죽','스웨이드'].includes(x.m)&&BRN.includes(x.c)).length, bk=[o.shoes,o.bag].filter(x=>x&&BLK.includes(x.c)).length; const want = o.shoes&&['가죽','스웨이드'].includes(o.shoes.m)&&BRN.includes(o.shoes.c)&&br>=bk ? ['dbrown','brown'] : ['black']; return cands.find(x=>want.includes(x.c)&&x.t==='lea')||cands.find(x=>want.includes(x.c))||cands[0]; }
-  function innerFor(o,cands,cx) { const lightShirt=o.top&&['ox','sshirt'].includes(o.top.t)&&COLORS[o.top.c].L>78; const want=lightShirt?['oat','grey','white']:o.top&&COLORS[o.top.c].L<45?['black','grey','oat']:['white','grey','oat','black']; for (const c of want) { const f=cands.find(x=>x.c===c); if (f) return f; } return cands[0]; }
+  function innerFor(o,cands,cx) { const lightShirt=o.top&&SHEER.includes(o.top.t)&&COLORS[o.top.c].L>78; const want=lightShirt?['oat','grey','white']:o.top&&COLORS[o.top.c].L<45?['black','grey','oat']:['white','grey','oat','black']; for (const c of want) { const f=cands.find(x=>x.c===c); if (f) return f; } return cands[0]; }
 
   function generate({cx, lock={}, seed=1, wear=[], today, closet=[], n=150, climb=8}) {
     const R=rng(seed), C={}; for (const k of SID) C[k]=candidates(k,cx,lock[k]&&lock[k].x!==0?lock[k]:{},closet);
@@ -414,6 +450,6 @@ ggbl: lilac+navy pink+navy`;
   }
   const title = o => { const a=o.outer||o.top, b=o.bottom; return a.c===b.c&&o.outer ? [COLORS[a.c].n,COLORS[o.top.c].n] : [COLORS[a.c].n,COLORS[b.c].n]; };
 
-  return {COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
+  return {SHEER,COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
 })();
 if (typeof module!=='undefined') module.exports=Engine;

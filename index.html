@@ -213,9 +213,9 @@ select{min-height:46px;width:100%;padding:8px 12px;border:1.5px solid var(--edge
  <section class="band alt"><div class="wrap"><h2>검증 결과와 한계</h2><div class="facts num" id="facts"></div>
   <ul class="lead" style="display:grid;gap:8px;margin-top:26px">
    <li>검증 방법: 레퍼런스 착장 22벌을 한 벌씩 채점했습니다. 그 착장이 나온 출처는 근거표에서 뺐습니다. 무작위 조합 1,500벌과 비교했습니다.</li>
-   <li>평균 68은 방향은 맞지만 강한 예측력은 아니라는 뜻입니다. 점수는 정답이 아니라 후보를 거르는 기준으로 쓰세요.</li>
-   <li>더스티핑크 셔츠 착장 2벌은 백분위 34와 7입니다. 근거가 적어 이 식이 저평가합니다.</li>
-   <li>선호 LOOK 5, 6, 7도 자기 근거를 빼면 44, 21, 41로 중간 아래입니다. 그래서 실제 추천에는 LOOK 7개를 모두 넣어 계산합니다.</li>
+   <li>평균 67은 방향은 맞지만 강한 예측력은 아니라는 뜻입니다. 점수는 정답이 아니라 후보를 거르는 기준으로 쓰세요.</li>
+   <li>더스티핑크 셔츠 착장 2벌은 백분위 32와 7입니다. 근거가 적어 이 식이 저평가합니다.</li>
+   <li>선호 LOOK 5, 6, 7도 자기 근거를 빼면 45, 21, 43으로 중간 아래입니다. 그래서 실제 추천에는 LOOK 7개를 모두 넣어 계산합니다.</li>
    <li>색 조화 연구는 옷이 아닌 색 사각형으로 실험했습니다. 남성복 연구의 평가자는 239명이고 여성이 69%입니다.</li>
    <li>피부 톤은 근거가 약해 3점만 줍니다. 2023년 연구는 피부색의 영향이 작다고 보고했습니다.</li>
    <li>밝은 바지에 검정 신발을 피하라는 클래식 조언도 있습니다. 선호 LOOK 1과 3이 이 구성이라 감점하지 않습니다.</li>
@@ -347,6 +347,8 @@ const Engine = (() => {
     inner: {
       heat:  T('히트텍',2,[-30,9],'min biz ame st','black oat grey white','기능성','fold'),
       tee:   T('이너 티셔츠',2,[8,24],'min biz ame st','white black grey','면','fold'),
+      vneck: T('브이넥 이너',2,[5,28],'min biz','grey white oat black','면 기능성','foldv',.5),
+      slv:   T('민소매 이너',2,[12,32],'min biz ame st','white grey black','면 기능성','folds',.4),
     },
     outer: {
       balma: T('발마칸 코트',4,[-6,12],'min biz','navy charcoal grey black dbrown camel beige khaki','울 캐시미어','long',1.2),
@@ -376,31 +378,47 @@ const Engine = (() => {
     },
     top: {
       knit:  T('라운드 니트',3.6,[-30,18],'min biz ame','black charcoal grey lgrey cream oat beige camel brown dbrown khaki navy sky blue burgundy green mustard rust red pink lilac sage butter plum','울 캐시미어 면','knit',1.4),
+      cable: T('케이블 니트',3,[-30,11],'ame min','cream oat navy grey charcoal khaki green beige','울 캐시미어','cable',.6),
+      kvest: T('니트 조끼',3.6,[8,20],'biz min ame','navy grey charcoal cream beige dbrown khaki burgundy green','울 면','kvest',.4),
       turtle:T('터틀넥',3.8,[-30,10],'min biz','black charcoal grey cream oat dbrown navy khaki burgundy camel','울 캐시미어','turtle'),
       half:  T('하프집 니트',3,[-30,14],'min ame biz','oat grey charcoal navy cream dbrown khaki black','울 면','half'),
       henley:T('헨리넥',2.4,[-5,20],'ame min','black dbrown cream grey khaki navy oat white','면','henley'),
       pleat: T('플리츠 헨리넥',2.8,[4,27],'min st','black charcoal grey cream white navy khaki dbrown beige lilac sage','폴리에스터','pleat',.9),
       ox:    T('옥스퍼드 셔츠',4.2,[3,24],'biz min','white sky bstripe pink lilac butter sage cream lgrey navy black','면','shirt',1.2),
+      dress: T('드레스 셔츠',4.8,[3,27],'biz min','white sky bstripe pink lilac cream','면','dress',.8),
+      lshirt:T('린넨 셔츠',3,[18,33],'min ame biz','white sky cream beige navy khaki lilac sage black','린넨','shirt',.8),
       dshirt:T('데님 셔츠',2.6,[3,22],'ame','mdenim ldenim ddenim black','데님','shirt',.8),
       flan:  T('플란넬 셔츠',2.4,[0,18],'ame','khaki navy burgundy grey dbrown green charcoal','플란넬','shirt',.7),
       sweat: T('맨투맨',1.8,[-10,20],'st ame min','grey lgrey charcoal black cream navy khaki burgundy green dbrown oat','면','sweat'),
+      halfs: T('하프집 맨투맨',1.8,[-8,18],'st ame min','grey navy charcoal black cream green dbrown','면','halfs',.5),
+      rugby: T('럭비 셔츠',2.1,[5,21],'ame st','navy green burgundy black dbrown','면','rugby',.4),
       hood:  T('후디',1.4,[-10,19],'st','grey lgrey charcoal black cream navy khaki dbrown green burgundy','면','hood'),
       polo:  T('카라 니트',3.6,[10,25],'min biz','navy black cream dbrown khaki grey sky burgundy oat sage butter','면 울','polo'),
       ltee:  T('긴팔 티셔츠',1.8,[12,24],'st ame min','white black grey cream navy khaki charcoal','면','sweat'),
+      mock:  T('모크넥 티셔츠',2.6,[3,20],'min st biz','black white grey charcoal navy cream dbrown khaki','면','mock',.6),
+      breton:T('스트라이프 티셔츠',2.2,[11,25],'min ame','white cream navy black grey','면','breton',.5),
+      tank:  T('민소매',1.2,[27,45],'st','white black grey khaki navy','면','tank',.2),
       tee:   T('반팔 티셔츠',1.6,[21,45],'st ame min','white black grey cream navy khaki charcoal sky','면','tee',1.3),
       pique: T('피케 셔츠',3,[21,45],'min biz','navy white black cream khaki sky pink lilac sage butter','면','poloS'),
       sshirt:T('반팔 셔츠',3,[22,45],'min biz ame','white sky cream bstripe lilac butter sage pink navy khaki black','린넨 면','shirtS'),
     },
     bottom: {
       slacks:T('울 슬랙스',4.5,[-30,20],'min biz','charcoal grey black navy beige cream dbrown khaki lgrey','울 플란넬','slacks',1.4),
+      band:  T('밴딩 슬랙스',3.2,[3,27],'min st biz','black charcoal grey navy beige khaki dbrown','폴리에스터 울','band',.8),
       chino: T('치노 팬츠',3.2,[2,28],'min biz ame','beige khaki navy cream dbrown black charcoal grey oat','면','chino',1.2),
       denim: T('데님 팬츠',2.2,[-10,25],'min ame st','ldenim mdenim ddenim black cream charcoal grey white','데님','denim',1.4),
       cord:  T('코듀로이 팬츠',3,[-30,14],'ame min biz','dbrown brown beige khaki navy cream charcoal black burgundy','코듀로이','cord',.9),
       fatig: T('퍼티그 팬츠',2,[-2,26],'ame st','khaki black beige navy charcoal','면','fatig',.9),
+      cargo: T('카고 팬츠',1.7,[-3,28],'st ame','khaki black beige grey charcoal navy','면 나일론','cargo',.8),
+      carp:  T('카펜터 팬츠',1.9,[-5,25],'ame st','brown beige black khaki navy charcoal','면 캔버스','carp',.5),
+      jogger:T('조거 팬츠',1.2,[-10,23],'st','grey charcoal black navy cream lgrey khaki','면','jogger',.6),
+      para:  T('나일론 팬츠',1.5,[4,31],'st','black grey khaki beige navy charcoal','나일론','para',.5),
       track: T('트랙 팬츠',1.3,[-5,24],'st','black grey navy charcoal khaki','나일론 면','track',.6),
       summer:T('썸머 울 슬랙스',4.3,[20,45],'biz min','grey navy charcoal black beige khaki cream','썸머울','slacks',1.3),
       linen: T('린넨 팬츠',2.8,[22,45],'min ame','cream beige navy khaki white black','린넨','chino'),
       shorts:T('반바지',1.6,[25,45],'st ame min','beige khaki navy black grey cream','면 나일론','shorts'),
+      sshort:T('슬랙스 반바지',2.9,[24,45],'min biz','charcoal black navy beige grey khaki','썸머울 린넨','sshort',.7),
+      dshort:T('데님 반바지',1.5,[25,45],'st ame','mdenim ldenim ddenim black','데님','shorts',.6),
     },
     shoes: {
       sneak: T('레더 스니커즈',2.4,[-5,45],'min st biz','white black cream grey','가죽','sneak',1.1),
@@ -439,30 +457,47 @@ const Engine = (() => {
       pack:  T('백팩',2.2,[-30,45],'st biz ame','black navy khaki charcoal grey','나일론 가죽','pack'),
       cross: T('크로스백',2.2,[-30,45],'st ame min','black khaki charcoal dbrown navy beige','나일론 가죽','cross'),
       eco:   T('캔버스 백',1.8,[-30,45],'ame min','cream black navy khaki','캔버스','eco',.7),
+      mess:  T('메신저백',2.7,[-30,45],'ame biz st','black dbrown khaki navy charcoal brown','나일론 가죽 캔버스','mess',.6),
+      hobo:  T('숄더백',2.7,[-30,45],'min st','black dbrown charcoal khaki brown','가죽 나일론 스웨이드','hobo',.6),
+      sling: T('슬링백',1.6,[-30,45],'st ame','black khaki charcoal navy grey','나일론 가죽','sling',.5),
+      boston:T('보스턴백',2.8,[-30,45],'ame min biz','black dbrown navy khaki brown','가죽 나일론 캔버스','boston',.4),
+      clutch:T('클러치',3.8,[-30,45],'biz min','black dbrown navy charcoal','가죽','clutch',.3),
     },
     scarf: {
       muff:  T('머플러',3.4,[-30,9],'min biz ame st','black charcoal grey lgrey cream oat beige camel navy dbrown khaki burgundy green mustard red rust mstripe mcheck','울 캐시미어','scarf'),
+      thin:  T('얇은 스카프',3.2,[3,18],'min biz ame','navy charcoal grey beige cream burgundy khaki black dbrown','면 린넨 실크','thin',.5),
+      neck:  T('넥워머',1.7,[-30,4],'st ame','black charcoal grey navy cream khaki','울 플리스','neck',.3),
+      bandn: T('반다나',1.7,[6,30],'ame st','navy burgundy black red khaki cream','면','bandn',.3),
     },
     hat: {
       bean:  T('비니',1.8,[-30,11],'ame st min','black charcoal grey navy cream dbrown khaki burgundy red mustard','울','bean'),
       cap:   T('볼캡',1.6,[3,45],'st ame min','black navy khaki cream charcoal beige green burgundy','면','cap'),
       buck:  T('버킷햇',1.5,[8,45],'st ame','black khaki beige navy cream','면','buck',.6),
+      short: T('숏비니',1.7,[-10,17],'st ame','black charcoal navy grey cream khaki burgundy','울 면','short',.6),
+      camp:  T('캠프캡',1.5,[3,45],'st ame','black khaki navy beige cream charcoal','나일론 면','camp',.5),
+      flat:  T('헌팅캡',3,[-10,22],'ame biz min','charcoal grey black navy dbrown beige khaki','울 트위드 면','flat',.4),
+      beret: T('베레모',2.8,[-10,17],'min ame','black charcoal navy dbrown grey','울','beret',.12),
+      fedora:T('페도라',3.8,[-5,24],'biz min','charcoal black dbrown navy grey beige','울','fedora',.05),
+      trap:  T('귀달이 모자',1.5,[-30,0],'st ame','black khaki dbrown charcoal grey navy','나일론 울','trap',.5),
     },
     belt: {
       lea:   T('가죽 벨트',3.4,[-30,45],'min biz ame st','black dbrown brown','가죽','belt'),
       sue:   T('스웨이드 벨트',3,[-30,45],'ame biz','dbrown brown black','스웨이드','belt',.3),
+      mesh:  T('메쉬 벨트',2.8,[10,45],'min ame biz','black dbrown brown navy','가죽 캔버스','mesh',.3),
+      web:   T('웨빙 벨트',1.6,[-30,45],'st ame','black khaki navy beige','나일론 캔버스','web',.2),
     },
   };
   // 하위 카테고리. 여기 없는 칸은 종류를 나누지 않고 보여 준다
   const GROUPS = {
     outer: {코트:'balma coat dcoat pea duffle trench', 자켓:'blazer suede lea chore djack', 점퍼:'blou ma1 field wind fleece varsi hoodz', '패딩, 무스탕':'puffer lpuff light vest must', 가디건:'cardi'},
-    top:   {니트:'knit turtle half polo', 셔츠:'ox dshirt flan sshirt', 티셔츠:'henley pleat ltee tee pique', '맨투맨, 후디':'sweat hood'},
-    bottom:{슬랙스:'slacks summer', 면바지:'chino cord fatig linen', 데님:'denim', '편한 바지':'track shorts'},
+    top:   {니트:'knit turtle half cable polo kvest', 셔츠:'ox dress dshirt flan lshirt sshirt', 티셔츠:'henley pleat ltee mock breton rugby tee pique tank', '맨투맨, 후디':'sweat halfs hood'},
+    bottom:{슬랙스:'slacks band summer', 면바지:'chino cord fatig cargo carp linen', 데님:'denim', '편한 바지':'jogger track para', 반바지:'shorts sshort dshort'},
     shoes: {스니커즈:'sneak nb runner retro gat court jordan canvas high slip', 구두:'derby oxf loafer tassel monk boat', 부츠:'chukka wally chel zip work hike ugg', '슬리퍼, 샌들':'uggs clog croc mule sandal slide'},
+    bag:   {'손에 드는 가방':'tote brief eco boston clutch', '메는 가방':'pack cross mess hobo sling'},
   };
   for (const [k,G] of Object.entries(GROUPS)) { for (const [n,s] of Object.entries(G)) { G[n]=s.split(' '); G[n].forEach(t => TYPES[k][t].grp=n); } for (const t in TYPES[k]) if (!TYPES[k][t].grp) throw Error('묶음 없음 '+t); }
   // 고를 때 알아보기 쉽게 함께 보여 주는 대표 제품
-  const EX = {outer:{puffer:'노스페이스 눕시', lpuff:'벤치 파카', light:'유니클로 울트라 라이트 다운', ma1:'MA-1', field:'M-65', fleece:'파타고니아 레트로 X', varsi:'과잠', djack:'리바이스 트러커', trench:'매킨토시', dcoat:'단추 두 줄 롱 코트', duffle:'떡볶이 코트'}, shoes:{sneak:'커먼 프로젝트, 스탠 스미스', nb:'뉴발란스 990, 574', runner:'나이키 페가수스', retro:'오니츠카 타이거', gat:'아디다스 BW 아미', court:'에어 포스 1, 덩크 로우', jordan:'에어 조던 1 하이', canvas:'컨버스 로우', high:'컨버스 하이', slip:'반스 슬립온', derby:'닥터마틴 1461', chukka:'클락스 데저트 부츠', wally:'클락스 왈라비', work:'레드윙', ugg:'어그 클래식', uggs:'어그 타스만', croc:'크록스', clog:'버켄스탁 보스턴', sandal:'테바', slide:'아디다스 아딜렛'}};
+  const EX = {top:{kvest:'셔츠 위에 입기', breton:'세인트 제임스', pique:'라코스테', halfs:'하프집 스웨트셔츠'}, bottom:{fatig:'군용 작업 바지', carp:'칼하트 더블 니', jogger:'스웨트 팬츠', para:'파라슈트 팬츠', sshort:'버뮤다 팬츠', denim:'리바이스 501'}, bag:{eco:'에코백', sling:'한쪽으로 메는 작은 가방', hobo:'호보백', boston:'더플백'}, hat:{short:'워치캡', camp:'5패널 캡', flat:'플랫캡', trap:'트래퍼 햇'}, belt:{web:'천 벨트', mesh:'꼬임 벨트'}, outer:{puffer:'노스페이스 눕시', lpuff:'벤치 파카', light:'유니클로 울트라 라이트 다운', ma1:'MA-1', field:'M-65', fleece:'파타고니아 레트로 X', varsi:'과잠', djack:'리바이스 트러커', trench:'매킨토시', dcoat:'단추 두 줄 롱 코트', duffle:'떡볶이 코트'}, shoes:{sneak:'커먼 프로젝트, 스탠 스미스', nb:'뉴발란스 990, 574', runner:'나이키 페가수스', retro:'오니츠카 타이거', gat:'아디다스 BW 아미', court:'에어 포스 1, 덩크 로우', jordan:'에어 조던 1 하이', canvas:'컨버스 로우', high:'컨버스 하이', slip:'반스 슬립온', derby:'닥터마틴 1461', chukka:'클락스 데저트 부츠', wally:'클락스 왈라비', work:'레드윙', ugg:'어그 클래식', uggs:'어그 타스만', croc:'크록스', clog:'버켄스탁 보스턴', sandal:'테바', slide:'아디다스 아딜렛'}};
   for (const k in EX) for (const t in EX[k]) TYPES[k][t].ex=EX[k][t];
   const SLOTS = {inner:'이너', outer:'아우터', top:'상의', bottom:'하의', shoes:'신발', bag:'가방', scarf:'목도리', hat:'모자', belt:'벨트'};
   const OPTIONAL = ['inner','outer','bag','scarf','hat','belt'];
@@ -608,7 +643,8 @@ ggbl: lilac+navy pink+navy`;
   const BLK=['black','charcoal','navy'], BRN=['dbrown','brown','camel','burgundy'];
   const WARM={cream:1,oat:1,beige:1,camel:1,brown:1,dbrown:1,khaki:1,rust:1,mustard:1,burgundy:.6,green:.6,white:.3,black:.4,navy:.5,charcoal:.4,grey:.3,sky:.2,pink:.3,lilac:.2,sage:.8,butter:.9};
   const COOL={white:1,black:1,charcoal:1,grey:1,lgrey:1,navy:1,sky:1,blue:1,pink:.9,plum:1,burgundy:.8,bstripe:1,mstripe:1,mcheck:1,green:.6,cream:.5,dbrown:.4,khaki:.3,oat:.4,beige:.2,camel:.1,brown:.2,rust:.1,mustard:.1,lilac:1,sage:.5,butter:.3};
-  const TEX={울:'w',캐시미어:'w',플란넬:'fl',트위드:'tw',코듀로이:'co',데님:'d',면:'c',나일론:'n',가죽:'l',스웨이드:'s',린넨:'li',캔버스:'cv',썸머울:'sw',기능성:'t',폴리에스터:'p',플리스:'fe'};
+  const TEX={울:'w',캐시미어:'w',플란넬:'fl',트위드:'tw',코듀로이:'co',데님:'d',면:'c',나일론:'n',가죽:'l',스웨이드:'s',린넨:'li',캔버스:'cv',썸머울:'sw',기능성:'t',폴리에스터:'p',플리스:'fe',실크:'si'};
+  const SHEER=['ox','dress','lshirt','sshirt']; // 밝은 색이면 이너가 비치는 셔츠
   const inRange = (t,x) => t.r[0]<=x && x<=t.r[1];
   const tempOff = (t,x) => x<t.r[0] ? t.r[0]-x : x>t.r[1] ? x-t.r[1] : 0;
 
@@ -657,7 +693,7 @@ ggbl: lilac+navy pink+navy`;
     // 엄격한 조건부터 시도하고 후보가 없으면 상황, 스타일, 기온 순서로 조건을 푼다
     const core=['outer','top','bottom','shoes'].includes(slot), known=lk.c&&Object.values(TYPES[slot]).some(d=>d.c.includes(lk.c));
     const build = lv => { const L=[]; for (const [t,d] of Object.entries(TYPES[slot])) {
-      if (lk.t ? lk.t!==t : (lv<3&&!inRange(d,cx.temp)) || (lv<2&&cx.style!=='all'&&!d.s.includes(cx.style)&&slot!=='belt'&&slot!=='inner') || (lv<1&&core&&Math.abs(d.f-OCC[cx.occ].f)>2.2)) continue;
+      if (lk.t ? lk.t!==t : (lv<3&&!inRange(d,cx.temp)) || (lv<2&&cx.style!=='all'&&!d.s.includes(cx.style)&&slot!=='belt'&&slot!=='inner') || (lv<2&&cx.occ==='work'&&d.grp==='반바지') || (lv<1&&core&&Math.abs(d.f-OCC[cx.occ].f)>2.2)) continue;
       let tw=d.w*Math.exp(-(((d.f-OCC[cx.occ].f)/1.25)**2)/2); if (['inner','scarf','hat','belt'].includes(slot)) tw=d.w;
       for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { for (const mm of d.m) { if (lk.m&&lk.m!==mm) continue; L.push({c,t,m:mm,w:tw*COLORS[c].p/d.m.length}); } } } return L; };
     let L=[]; for (let lv=0;lv<3&&!L.length;lv++) L=build(lv); if (!L.length) L=build(3).sort((a,b)=>tempOff(TYPES[slot][a.t],cx.temp)-tempOff(TYPES[slot][b.t],cx.temp)); if (!L.length&&lk.m) return candidates(slot,cx,{...lk,m:undefined},closet);
@@ -683,7 +719,7 @@ ggbl: lilac+navy pink+navy`;
     return pen;
   }
   function beltFor(o,cands) { const br=[o.shoes,o.bag].filter(x=>x&&['가죽','스웨이드'].includes(x.m)&&BRN.includes(x.c)).length, bk=[o.shoes,o.bag].filter(x=>x&&BLK.includes(x.c)).length; const want = o.shoes&&['가죽','스웨이드'].includes(o.shoes.m)&&BRN.includes(o.shoes.c)&&br>=bk ? ['dbrown','brown'] : ['black']; return cands.find(x=>want.includes(x.c)&&x.t==='lea')||cands.find(x=>want.includes(x.c))||cands[0]; }
-  function innerFor(o,cands,cx) { const lightShirt=o.top&&['ox','sshirt'].includes(o.top.t)&&COLORS[o.top.c].L>78; const want=lightShirt?['oat','grey','white']:o.top&&COLORS[o.top.c].L<45?['black','grey','oat']:['white','grey','oat','black']; for (const c of want) { const f=cands.find(x=>x.c===c); if (f) return f; } return cands[0]; }
+  function innerFor(o,cands,cx) { const lightShirt=o.top&&SHEER.includes(o.top.t)&&COLORS[o.top.c].L>78; const want=lightShirt?['oat','grey','white']:o.top&&COLORS[o.top.c].L<45?['black','grey','oat']:['white','grey','oat','black']; for (const c of want) { const f=cands.find(x=>x.c===c); if (f) return f; } return cands[0]; }
 
   function generate({cx, lock={}, seed=1, wear=[], today, closet=[], n=150, climb=8}) {
     const R=rng(seed), C={}; for (const k of SID) C[k]=candidates(k,cx,lock[k]&&lock[k].x!==0?lock[k]:{},closet);
@@ -706,7 +742,7 @@ ggbl: lilac+navy pink+navy`;
   }
   const title = o => { const a=o.outer||o.top, b=o.bottom; return a.c===b.c&&o.outer ? [COLORS[a.c].n,COLORS[o.top.c].n] : [COLORS[a.c].n,COLORS[b.c].n]; };
 
-  return {COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
+  return {SHEER,COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
 })();
 </script>
 <script>
@@ -730,14 +766,16 @@ const Draw = (() => {
       const c1=t.lo,c2=t.hi;
       if (x.m==='코듀로이') { w=7;h=10;b=`<path d="M1 0V10" stroke="${c1}" stroke-width="2.2" opacity=".55"/><path d="M4.4 0V10" stroke="${c2}" stroke-width="1.6" opacity=".35"/>`; }
       else if (x.m==='데님') { w=5;h=5;tr='rotate(38)';b=`<path d="M0 1H5" stroke="${c2}" stroke-width="1" opacity=".32"/><path d="M0 3.4H5" stroke="${c1}" stroke-width=".8" opacity=".22"/>`; }
-      else if (['knit','turtle','half','cardi','polo','scarf','bean'].includes(Engine.TYPES[slot][x.t].g)) { w=9;h=8;b=`<path d="M0 0L4.5 5L9 0M0 8L4.5 13L9 8" fill="none" stroke="${c1}" stroke-width="1.2" opacity=".38"/><path d="M0 3L4.5 8L9 3" fill="none" stroke="${c2}" stroke-width=".9" opacity=".26"/>`; }
+      else if (['knit','turtle','half','cardi','polo','scarf','bean','cable','kvest','short','neck'].includes(Engine.TYPES[slot][x.t].g)) { w=9;h=8;b=`<path d="M0 0L4.5 5L9 0M0 8L4.5 13L9 8" fill="none" stroke="${c1}" stroke-width="1.2" opacity=".38"/><path d="M0 3L4.5 8L9 3" fill="none" stroke="${c2}" stroke-width=".9" opacity=".26"/>`; }
       else if (x.m==='트위드'||x.m==='플란넬'||(x.m==='울'&&slot==='outer')||(x.m==='캐시미어'&&slot==='outer')) { w=11;h=11;tr='rotate(24)';b=`<path d="M1 2h3M6 5h3M2 8h2M8 9h2" stroke="${c2}" stroke-width="1" opacity=".34"/><path d="M5 1h2M1 5h2M6 8h2" stroke="${c1}" stroke-width="1" opacity=".4"/>`; }
       else if (x.m==='플리스') { w=15;h=14;b=`<path d="M2 5a3 3 0 1 1 4 2M9 3a2.6 2.6 0 1 1 3 3M6 12a2.8 2.8 0 1 1 4-1" fill="none" stroke="${c1}" stroke-width="1.6" opacity=".5"/><path d="M4 9h.1M12 9h.1M1 13h.1" stroke="${c2}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`; }
-      else if (x.m==='폴리에스터') { w=11;h=10;b=`<path d="M1.5 0V10" stroke="${c1}" stroke-width="2.4" opacity=".5"/><path d="M5.5 0V10" stroke="${c2}" stroke-width="3" opacity=".4"/>`; }
+      else if (x.m==='폴리에스터'&&slot==='top') { w=11;h=10;b=`<path d="M1.5 0V10" stroke="${c1}" stroke-width="2.4" opacity=".5"/><path d="M5.5 0V10" stroke="${c2}" stroke-width="3" opacity=".4"/>`; }
       else if (x.m==='캔버스'||x.m==='린넨') { w=6;h=6;b=`<path d="M0 1.5H6M0 4.5H6" stroke="${c1}" stroke-width=".8" opacity=".25"/><path d="M1.5 0V6M4.5 0V6" stroke="${c2}" stroke-width=".8" opacity=".3"/>`; }
       else return null; return pat('t'+slot,w,h,b,tr); };
     // 셔츠 스트라이프, 목도리 무늬
-    const paint = (slot,x) => { const c=C[x.c]; if (c.id==='bstripe') return pat('p'+slot,14,14,`<path d="M0 0H14V14H0Z" fill="#f1f4f7"/><path d="M3 0V14" stroke="#6d8fb5" stroke-width="3"/>`);
+    const paint = (slot,x) => { const c=C[x.c], tg=slot==='top'&&Engine.TYPES.top[x.t].g, dk=c.L<60;
+      if (tg==='breton') return pat('p'+slot,24,24,`<path d="M0 0H24V24H0Z" fill="${c.h}"/><path d="M0 9H24" stroke="${dk?'#ecebe7':'#26304a'}" stroke-width="6"/>`);
+      if (tg==='rugby') return pat('p'+slot,120,116,`<path d="M0 0H120V116H0Z" fill="${c.h}"/><path d="M0 20H120V72H0Z" fill="${dk?'#ece7da':'#26304a'}"/>`); if (c.id==='bstripe') return pat('p'+slot,14,14,`<path d="M0 0H14V14H0Z" fill="#f1f4f7"/><path d="M3 0V14" stroke="#6d8fb5" stroke-width="3"/>`);
       if (c.id==='mstripe') return pat('p'+slot,30,30,`<path d="M0 0H30V30H0Z" fill="#1d1d20"/><path d="M0 8H30M0 17H30" stroke="#ecebe7" stroke-width="4"/>`);
       if (c.id==='mcheck') return pat('p'+slot,34,34,`<path d="M0 0H34V34H0Z" fill="#222226"/><path d="M0 9H34M9 0V34" stroke="#d9d8d4" stroke-width="3.4" opacity=".85"/><path d="M0 16H34M16 0V34" stroke="#d9d8d4" stroke-width="1.4" opacity=".7"/>`);
       return c.h; };
@@ -749,13 +787,19 @@ const Draw = (() => {
     const dash = 'fill="none" stroke="LN" stroke-width="1.5" stroke-dasharray="5 4"';
 
     // ---- 하의 ----
-    const bottom = x => { const g=Engine.TYPES.bottom[x.t].g, sh=g==='shorts';
-      const d = sh ? sym([370,398],[[284,398],[270,450,250,540,240,628],[352,642],[356,600,366,575,370,556]]) : sym([370,398],[[284,398],[270,470,240,600,232,730],[228,800,236,850,248,884],[350,892],[350,800,362,650,370,566]]);
+    const bottom = x => { const g=Engine.TYPES.bottom[x.t].g, sh=g==='shorts'||g==='sshort', jg=g==='jogger'||g==='para';
+      const d = sh ? sym([370,398],[[284,398],[270,450,250,540,240,628],[352,642],[356,600,366,575,370,556]]) : jg ? sym([370,398],[[284,398],[268,470,240,600,236,720],[236,790,254,832,262,850],[258,888],[332,892],[334,850],[350,800,362,650,370,566]]) : sym([370,398],[[284,398],[270,470,240,600,232,730],[228,800,236,850,248,884],[350,892],[350,800,362,650,370,566]]);
       const fold = sh ? both(`<path d="M300 430C290 500 280 560 262 620" stroke="LO" stroke-width="14" opacity=".45"/><path d="M335 470C325 530 322 580 318 630" stroke="HI" stroke-width="12" opacity=".5"/>`)
         : both(`<path d="M240 600C280 620 310 612 362 590" stroke="LO" stroke-width="13" opacity=".5"/><path d="M236 640C280 664 316 654 356 640" stroke="HI" stroke-width="11" opacity=".5"/><path d="M234 720C270 742 310 738 350 716" stroke="LO" stroke-width="12" opacity=".5"/><path d="M234 758C270 780 310 776 350 756" stroke="HI" stroke-width="11" opacity=".45"/><path d="M240 820C280 838 310 834 348 822" stroke="LO" stroke-width="10" opacity=".45"/><path d="M250 470C236 600 226 700 238 880" stroke="LO" stroke-width="16" opacity=".42"/><path d="M306 440C296 560 290 700 296 870" stroke="HI" stroke-width="${x.m==='데님'?34:16}" opacity="${x.m==='데님'?.55:.32}"/>`)+`<path d="M340 470C356 500 384 500 400 470" stroke="LO" stroke-width="9" opacity=".5"/>`;
       let e=`<path d="M284 398H456V418H282Z" fill="LO" opacity=".25"/><path d="M282 420H458" ${st}/><path d="M370 420C371 470 372 510 370 562" ${st}/>`;
       const hem = sh?`<path d="M242 616L353 630" ${dash}/>`:`<path d="M245 870L350 878" ${dash}/>`;
       if (g==='denim') e+=both(`<path d="M296 420C298 446 288 458 274 460" ${st}/><path d="M300 420C302 450 290 463 273 465" ${dash}/>${hem}<path d="M300 398V420M340 398V420" ${st}/>`)+`<path d="M382 422C384 460 384 488 372 508" ${dash}/><circle cx="370" cy="409" r="4.6" fill="#b08a55"/>`;
+      const ela=both(`<path d="${[292,304,316,328,340,352].map(v=>`M${v} 402V416`).join('')}" ${st} opacity=".7"/>`), cord=`<path d="M364 416C358 440 360 452 356 466M376 416C382 440 380 452 385 462" ${st}/>`;
+      if (g==='sshort') e+=both(`<path d="M318 420C312 500 304 570 298 634" ${st} opacity=".8"/><path d="M304 420L282 474" ${st}/>${hem}`)+`<circle cx="370" cy="409" r="4" fill="LN"/>`;
+      if (g==='band') e+=both(`<path d="M322 420C312 560 300 720 298 886" ${st} opacity=".8"/><path d="M304 420L282 476" ${st}/>`)+ela;
+      if (g==='cargo') e+=both(`<path d="M304 420L280 474" ${st}/>${hem}<path d="M238 606L298 614L292 706C274 712 250 708 232 700Z" fill="FF" stroke="LN" stroke-width="2"/><path d="M236 604L300 612L298 636L234 628Z" fill="FF" stroke="LN" stroke-width="2"/><circle cx="266" cy="622" r="3.6" fill="LN"/>`)+`<circle cx="370" cy="409" r="4" fill="LN"/>`;
+      if (g==='carp') e+=both(`<path d="M292 420C294 452 284 466 270 470" ${st}/>${hem}<path d="M252 540C290 552 330 552 364 540L354 730C320 742 270 742 234 728Z" ${st}/><path d="M256 548C290 558 330 558 360 548M240 722C272 734 318 734 350 723" ${dash}/><path d="M262 500C240 510 240 536 258 540" ${st} stroke-width="5"/>`)+`<circle cx="370" cy="409" r="4.6" fill="#b08a55"/>`;
+      if (jg) e+=ela+cord+both(g==='jogger'?`<path d="M260 852H334" ${st}/><path d="${[268,278,288,298,308,318,328].map(v=>`M${v} 856V886`).join('')}" ${st} opacity=".6"/><path d="M296 426L278 486" ${st}/>`:`<path d="M296 426L278 486" ${st}/><path d="M260 868H332" ${dash}/><path d="M244 640C280 652 320 652 358 640M246 690C280 676 320 678 354 692" ${st} opacity=".7"/><path d="M262 852C250 862 248 876 252 888" ${st} stroke-width="3"/><circle cx="252" cy="890" r="4.6" fill="LO"/>`);
       if (g==='cord'||g==='chino'||g==='shorts') e+=both(`<path d="M304 420L280 474" ${st}/>${hem}`)+`<circle cx="370" cy="409" r="4" fill="LN"/>`;
       if (g==='slacks') e+=both(`<path d="M322 420C312 560 300 720 298 886" ${st} opacity=".8"/><path d="M306 420L284 476" ${st}/><path d="M340 420L338 446" ${st}/>`);
       if (g==='fatig') e+=both(`<path d="M292 432H340V496C326 506 306 506 286 498Z" ${st}/>${hem}<path d="M252 640L330 650" ${dash} opacity=".7"/>`)+`<circle cx="370" cy="409" r="4" fill="LN"/>`;
@@ -763,12 +807,14 @@ const Draw = (() => {
       return cloth('bottom',x,d,fold,e); };
 
     // ---- 상의 ----
-    const TUCK = {shirt:1,turtle:1,henley:1,pleat:1,tee:1,polo:1,shirtS:1,poloS:1};
+    const TUCK = {dress:1,mock:1,breton:1,rugby:1,tank:1,shirt:1,turtle:1,henley:1,pleat:1,tee:1,polo:1,shirtS:1,poloS:1};
     const top = (x,sleeves) => { const g=Engine.TYPES.top[x.t].g, short=['tee','shirtS','poloS'].includes(g), tk=TUCK[g], by=tk?404:446;
       const body = !sleeves ? [[322,86],[262,108],[252,by],[370,by+5]] : short ? [[322,86],[248,110],[214,132,194,176,176,232],[232,258],[250,222],[252,by],[370,by+5]] : [[322,86],[246,110],[196,130,184,210,166,330],[156,418],[208,430],[222,350,236,290,250,240],[250,by],[370,by+5]];
-      const d=sym([370,112],[[350,112,332,104,322,86],...body.slice(1)]);
+      if (g==='kvest') { const vb=sym([370,214],[[350,170,334,120,324,90],[276,104],[272,160,250,200,250,236],[250,440],[370,445]]), rb=(a,b,y1,y2)=>{let s='';for(let i=a;i<=b;i+=9)s+=`M${i} ${y1}V${y2}`;return `<path d="${s}" ${st} opacity=".55" stroke-width="1.5"/>`;};
+        return top({t:'dress',c:x.c==='white'?'sky':'white',m:'면'},sleeves)+cloth('top',x,vb,both(`<path d="M256 300C290 330 330 340 368 330" stroke="LO" stroke-width="12" opacity=".34"/><path d="M252 240C262 300 256 360 256 430" stroke="LO" stroke-width="18" opacity=".5"/>`),both(`<path d="M332 92C340 124 354 174 370 200" ${st} stroke-width="3"/><path d="M284 106C280 164 260 204 260 238" ${st}/>`)+`<path d="M251 414H489" ${st}/>`+rb(258,486,416,440)); }
+      const d=g==='tank'?sym([370,160],[[346,158,338,124,338,90],[300,96],[302,160,284,200,252,228],[252,by],[370,by+5]]):sym([370,112],[[350,112,332,104,322,86],...body.slice(1)]);
       const fold=both(`<path d="M262 200C300 230 320 240 366 236" stroke="LO" stroke-width="12" opacity=".34"/><path d="M256 300C290 330 330 340 368 330" stroke="LO" stroke-width="12" opacity=".34"/><path d="M262 260C300 290 330 296 366 288" stroke="HI" stroke-width="12" opacity=".34"/><path d="M252 240C262 300 256 360 256 430" stroke="LO" stroke-width="18" opacity=".5"/>${short?'':`<path d="M200 170C186 240 178 320 172 410" stroke="HI" stroke-width="13" opacity=".4"/>`}`);
-      let e= sleeves ? both(`<path d="M262 124C254 160 250 200 ${short?'250 222':'250 240'}" ${st}/>`) : '';
+      let e= g==='tank' ? both(`<path d="M344 92C344 126 352 150 370 152M294 98C296 164 278 206 256 232" ${st} stroke-width="3"/>`) : sleeves ? both(`<path d="M262 124C254 160 250 200 ${short?'250 222':'250 240'}" ${st}/>`) : '';
       const rib=(a,b,y1,y2)=>{ let s=''; for (let i=a;i<=b;i+=9) s+=`M${i} ${y1}V${y2}`; return `<path d="${s}" ${st} opacity=".55" stroke-width="1.5"/>`; };
       const cuffs = sleeves&&!short ? both(`<path d="M160 392L212 404" ${st}/>`) : '';
       const hemRib = tk?'':`<path d="M251 420H489" ${st}/>`+rib(258,486,422,446);
@@ -776,13 +822,17 @@ const Draw = (() => {
       const placket=(y2,n)=>`<path d="M362 116V${y2}H380V116" ${st}/>`+Array.from({length:n},(_,i)=>`<circle cx="371" cy="${132+i*((y2-138)/Math.max(1,n-1))}" r="3.6" fill="HI" stroke="LO"/>`).join('');
       const shirtCollar=both(`<path d="M334 78C344 92 356 104 369 114L342 142L316 96Z" fill="FF" stroke="LN" stroke-width="1.8" stroke-linejoin="round"/>`);
       if (g==='knit') e+=crew+cuffs+hemRib;
+      if (g==='cable') { const br=(cx)=>{let s='';for(let y=136;y<400;y+=44)s+=`M${cx-10} ${y}C${cx-10} ${y+20} ${cx+10} ${y+24} ${cx+10} ${y+44}M${cx+10} ${y}C${cx+10} ${y+20} ${cx-10} ${y+24} ${cx-10} ${y+44}`;return s;}; e+=`<path d="${br(300)}${br(370)}${br(440)}" ${st} stroke-width="3.4" opacity=".75"/><path d="M278 132V410M322 124V410M348 128V410M392 128V410M418 124V410M462 132V410" ${st} opacity=".45"/>`+crew+cuffs+hemRib; }
+      if (g==='breton') e+=crew+cuffs;
+      if (g==='mock') e+=`<path d="M324 96C321 80 326 70 333 66C356 58 384 58 407 66C414 70 419 80 416 96C402 116 338 116 324 96Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M328 82C350 94 390 94 412 82" ${st}/>`+cuffs;
+      if (g==='rugby') e+=(`<path d="M360 116V200H381V116" fill="#ece7da" stroke="LN" stroke-width="1.8"/>`+[140,176].map(y=>`<circle cx="371" cy="${y}" r="3.6" fill="#b9b3a4"/>`).join('')+shirtCollar.replace(/fill="FF"/g,'fill="#ece7da"'))+cuffs;
       if (g==='sweat') e+=crew+`<path d="M358 121L370 140L382 121" ${st}/>`+cuffs+hemRib;
       if (g==='tee') e+=crew+(sleeves?both(`<path d="M180 222L234 246" ${dash}/>`):'');
       if (g==='henley') e+=crew+placket(196,3)+cuffs;
       if (g==='pleat') { let q=''; for (let i=264;i<=476;i+=lite?18:22) if (Math.abs(i-371)>12) q+=`M${i} ${i<322||i>418?112+Math.max(0,Math.abs(i-370)-90)*.12:130}V${by-2}`; e+=`<path d="${q}" ${st} opacity=".5" stroke-width="1.6"/>`+(sleeves?both(`<path d="M206 150C192 220 182 300 176 416M226 146C212 220 202 300 194 422" ${st} opacity=".45"/>`):'')+crew+placket(206,4)+cuffs; }
       if (g==='turtle') e+=`<path d="M326 96C322 70 326 52 334 46C356 38 384 38 406 46C414 52 418 70 414 96C400 116 340 116 326 96Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M328 74C350 86 390 86 412 74" ${st}/>`+rib(338,404,50,102)+cuffs;
-      if (g==='half') e+=`<path d="M322 90C318 70 326 56 336 52L368 74L404 52C414 56 422 70 418 90C404 118 336 118 322 90Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M370 74V206" stroke="LO" stroke-width="7"/><path d="M370 74V206" stroke="#b9b9b6" stroke-width="2.4" stroke-dasharray="3 2"/><rect x="366" y="112" width="8" height="18" rx="2" fill="#c9c9c5"/>`+cuffs+hemRib;
-      if (g==='shirt'||g==='shirtS') e+=`<path d="M361 116V${by}M379 116V${by}" ${st}/>`+Array.from({length:6},(_,i)=>`<circle cx="370" cy="${140+i*48}" r="3.6" fill="#f4f2ec" stroke="LO"/>`).join('')+shirtCollar+`<path d="M406 188H452V232L429 243L406 232Z" ${st}/>`+cuffs;
+      if (g==='half'||g==='halfs') e+=`<path d="M322 90C318 70 326 56 336 52L368 74L404 52C414 56 422 70 418 90C404 118 336 118 322 90Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M370 74V206" stroke="LO" stroke-width="7"/><path d="M370 74V206" stroke="#b9b9b6" stroke-width="2.4" stroke-dasharray="3 2"/><rect x="366" y="112" width="8" height="18" rx="2" fill="#c9c9c5"/>`+cuffs+hemRib;
+      if (g==='shirt'||g==='shirtS'||g==='dress') e+=`<path d="M361 116V${by}M379 116V${by}" ${st}/>`+Array.from({length:6},(_,i)=>`<circle cx="370" cy="${140+i*48}" r="3.6" fill="#f4f2ec" stroke="LO"/>`).join('')+shirtCollar+(g==='dress'?'':`<path d="M406 188H452V232L429 243L406 232Z" ${st}/>`)+cuffs;
       if (g==='polo'||g==='poloS') e+=placket(190,2)+shirtCollar+cuffs;
       if (g==='hood') e=`<path d="M306 104C296 60 326 30 370 30C414 30 444 60 434 104C412 142 328 142 306 104Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M330 96C326 66 346 52 370 52C394 52 414 66 410 96C396 122 344 122 330 96Z" fill="LO"/>`+e+`<path d="M352 124C348 160 352 176 348 196M388 124C392 158 387 172 392 190" fill="none" stroke="HI" stroke-width="4" stroke-linecap="round"/><path d="M292 420L310 330H430L448 420" ${st}/>`+cuffs+hemRib;
       return cloth('top',x,d,fold,e); };
@@ -832,6 +882,10 @@ const Draw = (() => {
     const scarf = x => { const p=paint('scarf',x), t=tone(hexOf(x)), fr=(a,b,y)=>{let s='';for(let i=a;i<=b;i+=7)s+=`M${i} ${y}l${(i%3)-1} 26`;return s;};
       const L='M344 128C332 190 330 240 330 306', R='M398 128C410 176 412 220 414 276', loop='M318 92C322 138 418 138 422 92C418 62 322 62 318 92';
       const band=(d,w)=>`<path d="${d}" fill="none" stroke="${t.lo}" stroke-width="${w+3}"/><path d="${d}" fill="none" stroke="${p}" stroke-width="${w}"/>${lite?'':`<path d="${d}" fill="none" stroke="${t.hi}" stroke-width="${w*.25}" opacity=".22" filter="url(#${id}b)"/>`}`;
+      const sg=Engine.TYPES.scarf[x.t].g;
+      if (sg==='thin') return band('M392 126C404 180 404 230 398 300',26)+band('M350 128C340 190 340 240 348 320',26)+`<g stroke-linejoin="round">${band('M320 94C326 132 414 132 420 94C414 68 326 68 320 94Z',28)}</g>`;
+      if (sg==='neck') { const nk='M320 74C340 60 400 60 420 74C428 96 430 118 424 136C402 156 338 156 316 136C310 118 312 96 320 74Z'; let r='';for(let i=-44;i<=44;i+=8)r+=`M${370+i} ${92-Math.abs(i)*.14}V${144-Math.abs(i)*.2}`; return `<path d="${nk}" fill="${t.f}" stroke="${t.lo}" stroke-width="1.8"/><path d="${r}" stroke="${t.ln}" stroke-width="2" opacity=".5"/><path d="M320 74C340 60 400 60 420 74C402 92 338 92 320 74Z" fill="${t.lo}" stroke="${t.ln}" stroke-width="1.6"/>`; }
+      if (sg==='bandn') return `<path d="M316 86C336 112 404 112 424 86L430 108L376 208L310 108Z" fill="${p}" stroke="${t.lo}" stroke-width="1.6" stroke-linejoin="round"/><path d="M340 126h.1M362 130h.1M386 130h.1M406 124h.1M352 148h.1M374 152h.1M396 146h.1M364 170h.1M384 168h.1M375 188h.1" stroke="${C[x.c].L>60?'#8b8577':'#ece7da'}" stroke-width="6" stroke-linecap="round"/><path d="M322 106L374 194L420 106" fill="none" stroke="${C[x.c].L>60?'#8b8577':'#ece7da'}" stroke-width="2"/><path d="M316 86C336 112 404 112 424 86C410 70 330 70 316 86Z" fill="${t.f}" stroke="${t.lo}" stroke-width="1.6"/>`;
       return `<path d="${fr(308,352,304)}${fr(392,436,274)}" fill="none" stroke="${t.f}" stroke-width="3.4"/>`+band(R,48)+band(L,48)+`<g stroke-linejoin="round">${band(loop,42)}</g>`; };
 
     // ---- 신발 (위에서 본 모양, 앞코가 위) ----
@@ -883,6 +937,11 @@ const Draw = (() => {
       if (g==='brief') { tr='translate(606 560) rotate(-12)'; s=strap('M-34-54C-34-100 34-100 34-54',11)+cloth('bag',x,'M-108-54C-40-60 40-60 108-54L104 82C60 90-60 90-104 82Z',fold,F(`<path d="M-108-54L-104 6C-50 18 50 18 104 6L108-54" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M-62-4V34H-46V-2M46-2V34H62V-4" ${ln}/>`)); }
       if (g==='pack') { tr='translate(618 552) rotate(9)'; s=strap('M-20-104C-20-134 20-134 20-104',8)+cloth('bag',x,'M-78 96C-88 20-84-50-62-84C-40-108 40-108 62-84C84-50 88 20 78 96C40 106-40 106-78 96Z',fold.replace(/M-70-30/,'M-50-60'),F(`<path d="M-74-34C-40-62 40-62 74-34" ${ln}/><path d="M-60 16C-58 4 58 4 60 16L62 82C30 90-30 90-62 82Z" ${ln}/><path d="M-60 34H60" ${ln} stroke-dasharray="4 3"/>`)); }
       if (g==='cross') { tr='translate(600 588) rotate(-10)'; s=strap('M-66-30C-90-190 100-230 70-30',7)+cloth('bag',x,'M-82-38C-40-44 40-44 82-38L80 54C76 68 60 70 50 70H-50C-62 70-78 68-80 54Z',fold,F(`<path d="M-80-16C-40-8 40-8 80-16" ${ln}/><path d="M-60 6H60V52H-60Z" ${ln} opacity=".8"/>`)); }
+      if (g==='mess') { tr='translate(604 586) rotate(-8)'; s=strap('M-80-40C-100-200 110-220 82-40',11)+cloth('bag',x,'M-102-50C-40-58 40-58 102-50L100 76C96 88 86 92 74 92H-74C-86 92-96 88-100 76Z',fold,F(`<path d="M-104-50C-40-60 40-60 104-50L104 34C60 46-60 46-104 34Z" fill="FF" stroke="LN" stroke-width="2"/><path d="M-56 10V62H-42V10ZM42 10V62H56V10Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M-58 44H-40M40 44H58" stroke="#c6c4bd" stroke-width="5"/>`)); }
+      if (g==='hobo') { tr='translate(606 556) rotate(-10)'; s=strap('M-90-20C-84-160 84-160 90-20',15)+cloth('bag',x,'M-98-34C-60 6 60 6 98-34C120 40 84 96 0 96C-84 96-120 40-98-34Z',fold,F(`<path d="M-94-22C-58 16 58 16 94-22" ${ln}/><path d="M-94-22C-58 16 58 16 94-22" ${ln} stroke-dasharray="4 3" opacity=".6" transform="translate(0 7)"/>`)); }
+      if (g==='sling') { tr='translate(612 566) rotate(18)'; s=strap('M-26-70C-120-150 60-190 40 84',11)+cloth('bag',x,'M-34 88C-66 60-62-26-36-72C-12-98 30-92 44-62C64-10 58 60 32 88C12 100-14 100-34 88Z',fold.replace(/M-70-30/,'M-40-50'),F(`<path d="M-44-34C-20-46 24-44 50-30" ${ln}/><path d="M-46 14C-20 4 24 4 52 16L46 66C20 78-20 78-42 66Z" ${ln}/><path d="M-44-34C-20-46 24-44 50-30" fill="none" stroke="#b9b9b6" stroke-width="2" stroke-dasharray="3 2"/>`)); }
+      if (g==='boston') { tr='translate(606 566) rotate(-9)'; s=strap('M-48-44C-46-140 46-140 48-44',9)+cloth('bag',x,'M-110-26C-108-54-88-62-66-62H66C88-62 108-54 110-26L112 60C110 78 98 84 86 84H-86C-98 84-110 78-112 60Z',fold,F(`<path d="M-98-44C-40-52 40-52 98-44" fill="none" stroke="#b9b9b6" stroke-width="2.6" stroke-dasharray="3 2"/><path d="M-82-60C-74-20-74 40-82 82M82-60C74-20 74 40 82 82" ${ln}/><path d="M-56-46V82M-42-46V82M42-46V82M56-46V82" ${ln}/>`))+strap('M-49-20C-46-110 46-110 49-20',9); }
+      if (g==='clutch') { tr='translate(606 556) rotate(-12)'; s=strap('M-92-24C-140 20-120 90-92 40',8)+cloth('bag',x,'M-90-52C-40-56 40-56 90-52C96-52 98-48 98-44V48C98 54 94 56 90 56H-90C-96 56-98 52-98 48V-44C-98-50-96-52-90-52Z',fold,F(`<path d="M-94-34H94" ${ln}/><path d="M-94-38H94" fill="none" stroke="#b9b9b6" stroke-width="2.6" stroke-dasharray="3 2"/><rect x="60" y="22" width="22" height="14" ${ln}/>`)); }
       return `<g transform="${tr}">${s}</g>`; };
 
     // ---- 모자 ----
@@ -890,12 +949,20 @@ const Draw = (() => {
       if (g==='bean') { let r=''; for (let i=-62;i<=62;i+=10) r+=`M${i} 18V54`; let r2=''; for (let i=-50;i<=50;i+=12.5) r2+=`M${i} 16C${i*.9}-20 ${i*.6}-44 ${i*.2}-60`; s=cloth('hat',x,'M-68 24C-70-40-40-66 0-66C40-66 70-40 68 24Z','<path d="M-40-30C-20-50 0-52 20-50" stroke="HI" stroke-width="12" opacity=".5"/>',`<path d="${r2}" ${st} opacity=".45"/><path d="M-72 16C-30 24 30 24 72 16V52C30 62-30 62-72 52Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="${r}" ${st} opacity=".6"/>`); }
       if (g==='cap') s=cloth('hat',x,'M-64 26C-66-30-40-60 0-60C40-60 66-30 64 26C30 14-30 14-64 26Z','<path d="M-36-30C-20-46 0-48 16-46" stroke="HI" stroke-width="12" opacity=".5"/>',`<path d="M0-60V18M-34-50C-44-20-42 0-40 20M34-50C44-20 42 0 40 20" ${st} opacity=".7"/><path d="M-66 24C-30 10 30 10 66 24C80 46 70 62 54 64C20 50-20 50-54 64C-70 62-80 46-66 24Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M-62 40C-24 26 24 26 62 40" ${dash}/><circle cy="-60" r="5" fill="LO"/>`);
       if (g==='buck') s=cloth('hat',x,'M-50 10C-50-40-34-54 0-54C34-54 50-40 50 10L84 48C40 70-40 70-84 48Z','<path d="M-30-30C-14-40 0-42 16-40" stroke="HI" stroke-width="12" opacity=".5"/>',`<path d="M-50 10C-20 22 20 22 50 10" ${st}/><path d="M-62 24C-20 40 20 40 62 24M-73 36C-24 54 24 54 73 36" ${dash}/>`);
+      const hi='<path d="M-36-26C-20-42 0-44 18-42" stroke="HI" stroke-width="12" opacity=".5"/>';
+      if (g==='short') { let r=''; for (let i=-52;i<=52;i+=9) r+=`M${i} ${20-Math.abs(i)*.06}V${38-Math.abs(i)*.06}`; s=cloth('hat',x,'M-58 22C-62-22-38-44 0-44C38-44 62-22 58 22Z',hi,`<path d="M-34 14C-32-10-18-32-6-42M34 14C32-10 18-32 6-42M0 14V-44" ${st} opacity=".45"/><path d="M-61 14C-28 21 28 21 61 14V36C28 44-28 44-61 36Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="${r}" ${st} opacity=".6"/>`); }
+      if (g==='camp') s=cloth('hat',x,'M-60 24C-66-20-52-46-30-50H30C52-46 66-20 60 24C30 14-30 14-60 24Z',hi,`<path d="M-30-50C-36-24-34 0-32 17M30-50C36-24 34 0 32 17" ${st}/><path d="M-20-24H20V-2H-20Z" fill="HI" stroke="LN" stroke-width="1.4" opacity=".7"/><path d="M-62 22C-30 10 30 10 62 22L66 52C30 44-30 44-66 52Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M-61 42C-30 34 30 34 61 42" ${dash}/>`);
+      if (g==='flat') s=cloth('hat',x,'M-76 18C-82-20-42-50 8-48C56-46 82-14 74 16C40 0-34 2-76 18Z',hi,`<path d="M-2-48C-6-24-6-6-4 4" ${st} opacity=".5"/><path d="M-70 18C-34 2 34 0 70 14C78 30 64 42 46 42C6 32-30 34-54 44C-74 44-80 30-70 18Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M-62 34C-30 22 30 20 62 30" ${dash}/><circle cx="4" cy="-48" r="4.6" fill="LO"/>`);
+      if (g==='beret') s=cloth('hat',x,'M-80 2C-82-34-42-52 4-52C50-52 84-30 80 4C76 26 44 26 0 26C-44 26-76 26-80 2Z',hi,`<path d="M4-52C6-58 4-62 8-66" ${st} stroke-width="5"/><path d="M-52 22C-20 32 24 32 54 22V38C24 48-20 48-52 38Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M-70 8C-30 20 34 20 72 8" ${st} opacity=".5"/>`);
+      if (g==='fedora') s=cloth('hat',x,'M-88 34C-60 4 60 4 88 34C64 66-64 66-88 34Z','',`<path d="M-48 32C-54-20-42-54-18-52C-6-44 6-44 18-52C42-54 54-20 48 32C20 46-20 46-48 32Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M-49 12C-20 24 20 24 49 12L48 32C20 46-20 46-48 32Z" fill="LO"/><path d="M0-46C-3-30-2-18 0-10" ${st} opacity=".6"/>`);
+      if (g==='trap') { const fur=C[x.c].L<45?'#8d8274':'#e4d9c3'; s=`<path d="M-54-6C-66 20-70 46-64 62C-54 74-40 70-38 54L-34 8Z M54-6C66 20 70 46 64 62C54 74 40 70 38 54L34 8Z" fill="${fur}" stroke="${t.lo}" stroke-width="1.6"/>`+cloth('hat',x,'M-58 8C-62-36-36-56 0-56C36-56 62-36 58 8Z',hi,`<path d="M0-56V-10M-30-50C-38-30-38-14-36-4M30-50C38-30 38-14 36-4" ${st} opacity=".5"/><path d="M-58 14C-60-20-34-26 0-26C34-26 60-20 58 14C30 24-30 24-58 14Z" fill="${fur}" stroke="LN" stroke-width="1.8"/><path d="M-40-4l4 10M-22-10l3 12M-2-12l2 13M18-10l-2 12M36-4l-4 10" stroke="${t.lo}" stroke-width="2" opacity=".4"/>`); }
       return `<g transform="translate(628 126) rotate(8)">${s}</g>`; };
 
     // ---- 벨트, 이너 ----
-    const beltOn = x => { const t=tone(hexOf(x)); return `<path d="M282 400C330 408 410 408 458 400V421C410 429 330 429 282 421Z" fill="${t.f}" stroke="${t.lo}" stroke-width="1.4"/><path d="M286 404C330 411 410 411 454 404" fill="none" stroke="${t.hi}" stroke-width="1.6" opacity=".7"/><path d="M396 418C428 436 430 468 398 474" fill="none" stroke="${t.lo}" stroke-width="13" stroke-linecap="round"/><path d="M396 418C428 436 430 468 398 474" fill="none" stroke="${t.f}" stroke-width="10" stroke-linecap="round"/><rect x="354" y="399" width="34" height="28" rx="5" fill="none" stroke="#c6c4bd" stroke-width="5"/><path d="M371 402V424" stroke="#c6c4bd" stroke-width="3.6"/>`; };
-    const beltRoll = x => { const t=tone(hexOf(x)), s='M0 0C14-6 20 12 4 18C-18 24-26-4-10-18C12-34 40-12 32 14C24 42-20 44-36 20C-50-6-34-40-4-44'; return `<g transform="translate(96 560)"><path d="${s}" fill="none" stroke="${t.lo}" stroke-width="13"/><path d="${s}" fill="none" stroke="${t.f}" stroke-width="9.6"/><path d="${s}" fill="none" stroke="${t.hi}" stroke-width="1.6" opacity=".6"/><rect x="-10" y="-56" width="26" height="24" rx="4" fill="none" stroke="#c6c4bd" stroke-width="4.6"/></g>`; };
-    const inner = x => { const ln=`<path d="M-26-58C-18-34 18-34 26-58" fill="none" stroke="LN" stroke-width="5"/><path d="M-70 18C-20 26 30 24 70 16" ${st}/><path d="M-70-10H-52" ${st} opacity=".5"/>`; return `<g transform="translate(622 818) rotate(7)">${cloth('inner',x,'M-72-52C-60-60-40-60-26-58C-16-40 16-40 26-58C40-60 60-60 72-52L74 52C30 62-30 62-74 52Z','<path d="M-50-20C-20-6 20-6 50-20" stroke="LO" stroke-width="10" opacity=".35"/>',ln)}</g>`; };
+    const beltOn = x => { const t=tone(hexOf(x)); return `<path d="M282 400C330 408 410 408 458 400V421C410 429 330 429 282 421Z" fill="${t.f}" stroke="${t.lo}" stroke-width="1.4"/><path d="M286 404C330 411 410 411 454 404" fill="none" stroke="${t.hi}" stroke-width="1.6" opacity=".7"/>${wv(x,'M284 411C330 419 410 419 456 411',18)}<path d="M396 418C428 436 430 468 398 474" fill="none" stroke="${t.lo}" stroke-width="13" stroke-linecap="round"/><path d="M396 418C428 436 430 468 398 474" fill="none" stroke="${t.f}" stroke-width="10" stroke-linecap="round"/><rect x="354" y="399" width="34" height="28" rx="5" fill="none" stroke="#c6c4bd" stroke-width="5"/><path d="M371 402V424" stroke="#c6c4bd" stroke-width="3.6"/>`; };
+    const wv = (x,d,w) => { const g=Engine.TYPES.belt[x.t].g, t=tone(hexOf(x)); return g==='mesh' ? `<path d="${d}" fill="none" stroke="${t.ln}" stroke-width="${w}" stroke-dasharray="2 5" opacity=".8"/>` : g==='web' ? `<path d="${d}" fill="none" stroke="${t.hi}" stroke-width="${w*.5}" stroke-dasharray="1.5 2.5" opacity=".7"/>` : ''; };
+    const beltRoll = x => { const t=tone(hexOf(x)), s='M0 0C14-6 20 12 4 18C-18 24-26-4-10-18C12-34 40-12 32 14C24 42-20 44-36 20C-50-6-34-40-4-44'; return `<g transform="translate(96 560)"><path d="${s}" fill="none" stroke="${t.lo}" stroke-width="13"/><path d="${s}" fill="none" stroke="${t.f}" stroke-width="9.6"/><path d="${s}" fill="none" stroke="${t.hi}" stroke-width="1.6" opacity=".6"/>${wv(x,s,9)}<rect x="-10" y="-56" width="26" height="24" rx="4" fill="none" stroke="#c6c4bd" stroke-width="4.6"/></g>`; };
+    const inner = x => { const ig=Engine.TYPES.inner[x.t].g; const ln=`<path d="${ig==='foldv'?'M-24-58L0-20L24-58':'M-26-58C-18-34 18-34 26-58'}" fill="none" stroke="LN" stroke-width="5"/><path d="M-70 18C-20 26 30 24 70 16" ${st}/><path d="M-70-10H-52" ${st} opacity=".5"/>`; return `<g transform="translate(622 818) rotate(7)">${cloth('inner',x,ig==='folds'?'M-48-58H-30C-24-30 24-30 30-58H48C48-34 58-20 72-14L74 52C30 62-30 62-74 52L-72-14C-58-20-48-34-48-58Z':ig==='foldv'?'M-72-52C-60-60-40-60-26-58L0-18L26-58C40-60 60-60 72-52L74 52C30 62-30 62-74 52Z':'M-72-52C-60-60-40-60-26-58C-16-40 16-40 26-58C40-60 60-60 72-52L74 52C30 62-30 62-74 52Z','<path d="M-50-20C-20-6 20-6 50-20" stroke="LO" stroke-width="10" opacity=".35"/>',ln)}</g>`; };
 
     const tk=o.top&&TUCK[Engine.TYPES.top[o.top.t].g], parts={};
     if (o.bottom) parts.bottom=bottom(o.bottom);
@@ -1073,7 +1140,7 @@ function drawLay(){
   $('chips').innerHTML=[...new Set(ch)].map(c=>`<div class="chip"><i style="${fill(c)}"></i>${COLORS[c].n}</div>`).join('');
   const w=[]; for(const k of SID){const x=outfit[k];if(!x)continue;const T=TYPES[k][x.t],d=E.tempOff(T,cfg.temp);if(d>1)w.push(`${T.n}: ${cfg.temp<T.r[0]?`${T.r[0]}도 이상`:`${T.r[1]}도 이하`}에서 권장합니다. 지금 체감온도는 ${cfg.temp}도입니다.`);}
   s.av.forEach(r=>w.push(`${SLOTS[r.a[0]]}와 ${SLOTS[r.b[0]]}: ${r.x}`));
-  if(outfit.top&&['ox','sshirt'].includes(outfit.top.t)&&COLORS[outfit.top.c].L>85&&outfit.inner&&['black','white'].includes(outfit.inner.c))w.push('밝은 셔츠 안에는 오트밀이나 그레이 이너가 덜 비칩니다.');
+  if(outfit.top&&E.SHEER.includes(outfit.top.t)&&COLORS[outfit.top.c].L>85&&outfit.inner&&['black','white'].includes(outfit.inner.c))w.push('밝은 셔츠 안에는 오트밀이나 그레이 이너가 덜 비칩니다.');
   $('warn').hidden=!w.length; $('warn').innerHTML=w.map(t=>`<li>${esc(t)}</li>`).join('');
 }
 function drawCond(){
@@ -1147,7 +1214,7 @@ function drawLog(){paint($('llist'),wear.length?`<ul class="log">${wear.slice(0,
 const WD={ref:'부위별 색 쌍이 출처에 있는지, 레퍼런스 착장 22벌과 색 배치가 가까운지 봅니다. 피해야 할 쌍은 22%를 깎습니다.',hue:'색상이 비슷하고 채도가 낮을수록 높습니다. (Schloss, Palmer 2011)',light:'아우터, 상의, 하의의 밝기 차이를 봅니다. 색은 다른데 구분이 안 되는 쌍은 낮춥니다.',mid:'완전히 맞춘 조합과 제각각인 조합을 모두 낮춥니다. 정점은 레퍼런스 22벌의 평균입니다. (Gray 외 2014)',point:'강한 색은 한 가지만, 작은 면적에 쓸 때 가장 높습니다.',fit:'상황에 맞는 격식, 기온, 소재 차이를 봅니다.',leather:'신발, 가방, 벨트의 가죽 색이 같은 계열인지 봅니다.',skin:'얼굴에 가까운 상의와 목도리만 봅니다. ‘모름’이면 계산에서 뺍니다.'};
 function drawFormula(){
   $('weights').innerHTML=Object.entries(E.W).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li><span class="p num">${v}</span><b>${E.WN[k]}</b><span class="soft">${WD[k]}</span></li>`).join('');
-  $('facts').innerHTML=[[Object.keys(E.EV).length+'쌍','출처에서 확인한 색 쌍'],['22벌','부위까지 명시된 레퍼런스 착장. 선호 LOOK 7벌 포함'],['68','출처를 빼고 채점한 평균 백분위. 무작위면 50']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+  $('facts').innerHTML=[[Object.keys(E.EV).length+'쌍','출처에서 확인한 색 쌍'],['22벌','부위까지 명시된 레퍼런스 착장. 선호 LOOK 7벌 포함'],['67','출처를 빼고 채점한 평균 백분위. 무작위면 50']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
   const L=Object.entries(SRC);$('nsrc').textContent=L.length;
   $('srcs').innerHTML=L.map(([k,s])=>`<li><b>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</b><br><span class="small soft">${s.by?esc(s.by)+'. ':''}${s.k==='abs'?'요약 확인. ':s.k==='look'?'직접 보내 준 자료. ':'원문 확인. '}</span><br><span class="small">${esc(s.use)}</span></li>`).join('');
   drawPartner();

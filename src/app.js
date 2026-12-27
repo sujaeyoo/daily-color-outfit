@@ -146,7 +146,7 @@ function drawLay(){
   $('chips').innerHTML=[...new Set(ch)].map(c=>`<div class="chip"><i style="${fill(c)}"></i>${COLORS[c].n}</div>`).join('');
   const w=[]; for(const k of SID){const x=outfit[k];if(!x)continue;const T=TYPES[k][x.t],d=E.tempOff(T,cfg.temp);if(d>1)w.push(`${T.n}: ${cfg.temp<T.r[0]?`${T.r[0]}도 이상`:`${T.r[1]}도 이하`}에서 권장합니다. 지금 체감온도는 ${cfg.temp}도입니다.`);}
   s.av.forEach(r=>w.push(`${SLOTS[r.a[0]]}와 ${SLOTS[r.b[0]]}: ${r.x}`));
-  if(outfit.top&&['ox','sshirt'].includes(outfit.top.t)&&COLORS[outfit.top.c].L>85&&outfit.inner&&['black','white'].includes(outfit.inner.c))w.push('밝은 셔츠 안에는 오트밀이나 그레이 이너가 덜 비칩니다.');
+  if(outfit.top&&E.SHEER.includes(outfit.top.t)&&COLORS[outfit.top.c].L>85&&outfit.inner&&['black','white'].includes(outfit.inner.c))w.push('밝은 셔츠 안에는 오트밀이나 그레이 이너가 덜 비칩니다.');
   $('warn').hidden=!w.length; $('warn').innerHTML=w.map(t=>`<li>${esc(t)}</li>`).join('');
 }
 function drawCond(){
@@ -220,7 +220,7 @@ function drawLog(){paint($('llist'),wear.length?`<ul class="log">${wear.slice(0,
 const WD={ref:'부위별 색 쌍이 출처에 있는지, 레퍼런스 착장 22벌과 색 배치가 가까운지 봅니다. 피해야 할 쌍은 22%를 깎습니다.',hue:'색상이 비슷하고 채도가 낮을수록 높습니다. (Schloss, Palmer 2011)',light:'아우터, 상의, 하의의 밝기 차이를 봅니다. 색은 다른데 구분이 안 되는 쌍은 낮춥니다.',mid:'완전히 맞춘 조합과 제각각인 조합을 모두 낮춥니다. 정점은 레퍼런스 22벌의 평균입니다. (Gray 외 2014)',point:'강한 색은 한 가지만, 작은 면적에 쓸 때 가장 높습니다.',fit:'상황에 맞는 격식, 기온, 소재 차이를 봅니다.',leather:'신발, 가방, 벨트의 가죽 색이 같은 계열인지 봅니다.',skin:'얼굴에 가까운 상의와 목도리만 봅니다. ‘모름’이면 계산에서 뺍니다.'};
 function drawFormula(){
   $('weights').innerHTML=Object.entries(E.W).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li><span class="p num">${v}</span><b>${E.WN[k]}</b><span class="soft">${WD[k]}</span></li>`).join('');
-  $('facts').innerHTML=[[Object.keys(E.EV).length+'쌍','출처에서 확인한 색 쌍'],['22벌','부위까지 명시된 레퍼런스 착장. 선호 LOOK 7벌 포함'],['68','출처를 빼고 채점한 평균 백분위. 무작위면 50']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+  $('facts').innerHTML=[[Object.keys(E.EV).length+'쌍','출처에서 확인한 색 쌍'],['22벌','부위까지 명시된 레퍼런스 착장. 선호 LOOK 7벌 포함'],['67','출처를 빼고 채점한 평균 백분위. 무작위면 50']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
   const L=Object.entries(SRC);$('nsrc').textContent=L.length;
   $('srcs').innerHTML=L.map(([k,s])=>`<li><b>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</b><br><span class="small soft">${s.by?esc(s.by)+'. ':''}${s.k==='abs'?'요약 확인. ':s.k==='look'?'직접 보내 준 자료. ':'원문 확인. '}</span><br><span class="small">${esc(s.use)}</span></li>`).join('');
   drawPartner();
