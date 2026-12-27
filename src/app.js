@@ -15,7 +15,7 @@ let today=ymd(new Date());
 const WEB=!window.claude;
 let cfg={temp:MONTH[new Date().getMonth()],asked:0,auto:1,loc:'seoul',pos:null,wd:'',occ:[0,6].includes(new Date().getDay())?'week':'work',skin:'none',style:'all',outer:'auto',inner:'auto',scope:'all'};
 let lock={}, outfit=null, n=0, hist=[], shown=[], open=null, more=false, allc=false, fresh=new Set();
-let wx=null, wxs='wait';
+let wx=null, wxs='wait', wxe='';
 let closet=[], wear=[], form={slot:'top',t:'knit',c:'black',m:'울'}, pcol='khaki', week=[], touched=false;
 const cx=()=>({...cfg});
 
@@ -65,8 +65,11 @@ async function loadWx(force){
   if(!WEB)return; const key=pkey();
   if(!force&&wx&&wx.key===key&&wx.days[today]&&Date.now()-wx.at<18e5){wxs='ok';return useWx();}
   wxs='load';if(outfit)drawCond();
-  try{const r=await Weather.load(place());if(key!==pkey())return;if(!r.days[today])throw Error('오늘 없음');wx={...r,key,at:Date.now()};wxs='ok';try{localStorage.setItem(LS+'-wx',JSON.stringify(wx));}catch{}}
-  catch{if(key!==pkey())return;wxs='err';drawCond();return;}
+  try{const r=await Weather.load(place());if(key!==pkey())return;if(!r.days[today])throw Error('날짜가 다름');
+    // 아침에 받은 하루 평균을 저녁의 남은 시간 평균으로 바꾸지 않는다
+    const old=wx?.key===key?wx.days[today]:null;if(old&&(old.from??8)<(r.days[today].from??8))r.days[today]=old;
+    wx={...r,key,at:Date.now()};wxs='ok';try{localStorage.setItem(LS+'-wx',JSON.stringify(wx));}catch{}}
+  catch(e){if(key!==pkey())return;wxs='err';wxe=e.message;drawCond();return;}
   useWx();later(); }
 // 하루 한 번 맞춘다. 그 뒤에는 예보가 3도 이상 바뀔 때만 조합을 다시 고른다
 function useWx(){ const d=dayWx(today); if(!d)return; const mark=today+pkey(), first=cfg.wd!==mark;
@@ -139,10 +142,10 @@ function drawLay(){
 function drawCond(){
   const b=BANDS.find(b=>cfg.temp<=b[0]), seg=(f,o,lab)=>`<div class="field"><span>${lab}</span><div class="seg" role="group" aria-label="${lab}">${Object.entries(o).map(([v,t])=>`<button data-act="cfg" data-f="${f}" data-v="${v}" data-k="${f+v}" aria-pressed="${cfg[f]===v}">${t.n||t}</button>`).join('')}</div></div>`;
   const d=dayWx(today), city=`<div class="place"><select id="city" data-k="city" aria-label="날씨 지역">${cfg.loc==='me'?`<option value="me" selected>${pname()}</option>`:''}${Object.entries(Weather.CITIES).map(([k,c])=>`<option value="${k}" ${cfg.loc===k?'selected':''}>${c[0]}</option>`).join('')}</select><button class="btn" data-act="here" data-k="here">내 위치 사용</button></div>`;
-  const note=!WEB?`체감온도를 직접 맞춰 주세요. 이 화면은 외부 날씨를 불러올 수 없습니다.`:!cfg.auto?'직접 맞춘 값입니다.':d?`${pname()} 오늘 8시부터 21시까지 평균 체감온도입니다. 최저 ${d.min}도, 최고 ${d.max}도${wx.now===null?'':`, 지금 ${wx.now}도`}${d.pop===null?'':`, 강수확률 ${d.pop}%`}.${d.max-d.min>=10?` 하루 차이가 ${d.max-d.min}도입니다. 벗기 쉬운 겉옷을 고르세요.`:''}`:wxs==='err'?'날씨를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도하거나 직접 맞춰 주세요.':'오늘 날씨를 불러오고 있습니다.';
+  const note=!WEB?`체감온도를 직접 맞춰 주세요. 이 화면은 외부 날씨를 불러올 수 없습니다.`:!cfg.auto?'직접 맞춘 값입니다.':d?`${pname()} ${d.from>21?'지금 체감온도입니다':`오늘 ${d.from??8}시부터 21시까지 평균 체감온도입니다`}. 최저 ${d.min}도, 최고 ${d.max}도${wx.now===null?'':`, 지금 ${wx.now}도`}${d.pop===null?'':`, 강수확률 ${d.pop}%`}.${d.max-d.min>=10?` 하루 차이가 ${d.max-d.min}도입니다. 벗기 쉬운 겉옷을 고르세요.`:''}`:wxs==='err'?`날씨를 불러오지 못했습니다(${esc(wxe)}). 다시 시도하거나 직접 맞춰 주세요.`:'오늘 날씨를 불러오고 있습니다.';
   const wbtn=!WEB?'':!cfg.auto?'<button class="btn quiet" data-act="auto" data-k="auto">오늘 날씨로 되돌리기</button>':wxs==='err'?'<button class="btn quiet" data-act="wxre" data-k="wxre">날씨 다시 불러오기</button>':'';
   const u={auto:'기온에 맞춤',on:'넣기',off:'빼기'};
-  paint($('cond'),`<div class="temp"><output class="num" id="tout" for="temp"><small>체감</small> ${cfg.temp}도</output><input type="range" id="temp" data-k="temp" min="-25" max="42" step="1" value="${cfg.temp}" aria-label="체감온도"><p class="small" id="tnote">${b[1]}</p><p class="small soft">${note}</p>${wbtn}</div>${WEB?city+'<p class="small soft">날씨 자료: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</p>':''}
+  paint($('cond'),`<div class="temp"><output class="num" id="tout" for="temp"><small>체감</small> ${cfg.temp}도</output><input type="range" id="temp" data-k="temp" min="-25" max="42" step="1" value="${cfg.temp}" aria-label="체감온도"><p class="small" id="tnote">${b[1]}</p><p class="small soft">${note}</p>${wbtn}</div>${WEB?city+`<p class="small soft">날씨 자료: ${d&&wx.src==='met'?'<a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (CC BY 4.0), 체감온도는 <a href="https://data.kma.go.kr/climate/windChill/selectWindChillChart.do" target="_blank" rel="noopener">기상청 식</a>으로 계산':'<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)'}</p>`:''}
   ${seg('occ',OCC,'상황')}${seg('scope',{all:'전체 컬러',closet:`내 옷장만 (${closet.length}벌)`},'추천 범위')}${cfg.scope==='closet'&&closet.length<4?'<p class="small soft">옷장에 없는 칸은 새 옷으로 채웁니다. <a href="#closet">내 옷장</a>에 옷을 먼저 넣어 주세요.</p>':''}
   <details class="more" ${more?'open':''}><summary data-k="more">아우터, 이너, 스타일, 피부 톤 설정</summary><div>${seg('outer',u,'아우터')}${seg('inner',u,'이너(히트텍)')}${seg('style',STYLE,'스타일')}${seg('skin',{none:'모름',warm:'따뜻한 톤',cool:'차가운 톤'},'피부 톤')}</div></details>`);
 }

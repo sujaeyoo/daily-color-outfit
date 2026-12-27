@@ -24,4 +24,6 @@
 
 ## 날씨 자료
 
-[Open-Meteo](https://open-meteo.com/) (CC BY 4.0). 무료 사용은 비상업 용도로 제한됩니다.
+1순위는 [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)입니다. 무료 사용은 비상업 용도로 제한됩니다.
+
+Open-Meteo가 응답하지 않으면 [MET Norway](https://api.met.no/) (CC BY 4.0) 예보를 씁니다. 이때 체감온도는 [기상청 식](https://data.kma.go.kr/climate/windChill/selectWindChillChart.do)으로 계산합니다.
