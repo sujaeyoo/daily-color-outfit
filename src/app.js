@@ -101,6 +101,8 @@ const act={
   scope(d){cfg.scope=d.v;roll();},
   look(d){const l=E.LOOKS.find(q=>q.id===d.v);lock={};setFit(JSON.parse(JSON.stringify(l.o)));drawToday();save();top0();toast(`${l.n}을 펼쳤습니다. 바꾸지 않을 항목을 핀으로 고정하세요.`);},
   day(d){const w=week[+d.v];if(!w)return;setFit(w.o);drawToday();save();top0();},
+  wish(d){const x=wishL[+d.v];if(!x)return;const lk={[x.slot]:{c:x.c,t:x.t,m:x.m}},old=cfg.scope;if(x.slot==='outer')cfg.outer='auto';cfg.scope='closet';const o=make(lk,seed(today,n));cfg.scope=old;setFit(o);lock=lk;drawToday();save();top0();toast(`${name(x.slot,x)}: 내 옷과 맞춰 펼쳤습니다.`);},
+  got(d){const x=wishL[+d.v];if(!x)return;const ids=addItems([{slot:x.slot,t:x.t,c:x.c,m:x.m}]);drawWish();if(ids)toast(`${name(x.slot,x)}: 옷장에 넣었습니다.`,()=>{closet=closet.filter(i=>!ids.includes(i.id));ids.forEach(i=>put('closet',i,null));drawWish();});},
   async wear(){const old=wear.find(w=>w.d===today),rec={o:outfit,temp:cfg.temp,at:Date.now()};wear=readWear(merge('wear',[...wear.filter(w=>w.d!==today).map(w=>({...w})),{id:today,...rec}]));drawWearBtn();if(await put('wear',today,JSON.parse(JSON.stringify(rec))))toast('오늘 입은 조합으로 기록했습니다.',()=>{if(old)act.rewear(old);else act.unwear({v:today});});},
   rewear(o){wear=[...wear.filter(w=>w.d!==o.d),o].sort((a,b)=>a.d<b.d?1:-1);put('wear',o.d,{o:o.o,temp:o.temp,at:Date.now()});drawWearBtn();if(view()==='log')drawLog();},
   unwear(d){const o=wear.find(w=>w.d===d.v);if(!o)return;wear=wear.filter(w=>w.d!==d.v);put('wear',d.v,null);drawWearBtn();if(view()==='log')drawLog();toast('기록을 지웠습니다.',()=>act.rewear(o));},
@@ -193,7 +195,22 @@ function drawWhy(){
 const card=(o,b,s,at)=>`<button class="card" ${at}>${Draw.svg(o,{lite:1})}<b>${esc(b)}</b><span>${esc(s)}</span></button>`;
 let wt, wrun=0;
 function later(){clearTimeout(wt);const id=++wrun;wt=setTimeout(()=>{week=[];const w=[...recent(''),{d:today,o:outfit}];let i=0;const step=()=>{if(id!==wrun)return;const d=addDays(today,i+1),fw=dayWx(d),o=make(lock,seed(d,0),d,w,fw?fw.mean:cfg.temp);w.push({d,o});week.push({d,o,t:fw?.mean});i++;$('week').innerHTML=week.map((q,j)=>card(q.o,and(E.title(q.o)),nice(q.d)+(q.t===undefined?'':`, 체감 ${q.t}도`),`data-act="day" data-v="${j}"`)).join('')+Array.from({length:6-i},()=>'<div class="card"><div class="hold"></div></div>').join('');if(i<6)setTimeout(step,20);};step();$('weeklead').textContent=(dayWx(today)?'날짜마다 예보된 체감온도에 맞추고, ':'지금 조건을 그대로 두고, ')+'고정한 항목은 지키면서 앞날과 겹치지 않게 고릅니다. 누르면 위에 펼칩니다.';},260);}
-function drawToday(){drawLay();drawCond();drawRows();drawWearBtn();drawWhy();later();}
+// 더 있으면 좋을 옷. 옷장이나 조건이 바뀔 때만 다시 계산한다
+let wishKey='', wishL=[], wishRun=0;
+const comma=n=>String(n).replace(/\B(?=(\d{3})+$)/g,',');
+function drawWish(){
+  const has2=closet.filter(i=>['outer','top','bottom','shoes'].includes(i.slot)).length>=3;
+  const c=cx(), key=JSON.stringify([has2,c.temp,c.occ,c.style,c.skin,c.outer,closet.map(i=>i.slot+i.t+i.c+i.m)]); if(key===wishKey)return; wishKey=key; const id=++wishRun;
+  if(!has2){wishL=[];$('wishlead').textContent='옷장에 아우터, 상의, 하의, 신발을 합쳐 3벌 이상 넣으면, 하나만 더 있어도 조합이 크게 늘어나는 옷을 골라 드립니다.';$('wish').innerHTML='';$('wishgo').hidden=false;return;}
+  $('wishgo').hidden=true;$('wishlead').textContent=`내 옷장에 한 벌을 더할 때 새 조합이 많이 생기는 옷입니다. 가진 옷과 비슷한 것은 뒤로 미뤘습니다. 체감온도 ${c.temp}도, ${OCC[c.occ].n} 기준입니다. 누르면 내 옷과 맞춰 위에 펼칩니다.`;
+  $('wish').innerHTML=Array.from({length:6},()=>'<li><div class="card"><div class="hold sq"></div></div></li>').join('');
+  const w=E.wish(c,closet,E.hash(key)); let i=0;
+  const step=()=>{if(id!==wishRun)return;const t=performance.now();while(i<w.jobs.length&&performance.now()-t<14)w.jobs[i++]();if(i<w.jobs.length)return setTimeout(step,12);
+    wishL=w.pick(6);const line=x=>x.need?`지금 입을 ${SLOTS[x.slot]}${x.slot==='outer'||x.slot==='top'||x.slot==='bottom'?'가':'이'} 옷장에 없음`:x.gain>=1?`새 조합 약 ${comma(x.gain>=100?Math.round(x.gain/10)*10:Math.round(x.gain))}개`:'새 조합이 적음';
+    $('wish').innerHTML=wishL.map((x,j)=>`<li><button class="card" data-act="wish" data-v="${j}" data-k="ws${j}"><i class="shot">${Draw.svg({[x.slot]:x},{lite:1,box:Draw.box(x.slot,x.t)})}</i><b>${name(x.slot,x)}</b><span>${x.m}, ${line(x)}</span><span class="soft">${(m=>m.length?'어울리는 내 옷: '+m.join(', '):'')(['outer','top','bottom','shoes'].filter(k=>x.mates[k]&&closet.some(q=>q.slot===k&&q.t===x.mates[k].t&&q.c===x.mates[k].c)).slice(0,2).map(k=>name(k,x.mates[k])))}</span></button><button class="btn quiet" data-act="got" data-v="${j}" data-k="wg${j}">옷장에 넣기</button></li>`).join('')||'<li class="soft">지금 옷장에 더할 옷을 찾지 못했습니다.</li>';};
+  setTimeout(step,60);
+}
+function drawToday(){drawLay();drawCond();drawRows();drawWearBtn();drawWhy();later();drawWish();}
 const top0=()=>$('v-today').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 
 // 내 옷장
@@ -234,7 +251,7 @@ let tt; function toast(t,undo){const e=$('toast');e.innerHTML='';const s=documen
 
 // ---------- 이동과 입력 ----------
 const view=()=>{const h=location.hash.slice(1);return ['closet','log','formula'].includes(h)?h:'today';};
-function route(){const v=view();for(const k of['today','closet','log','formula'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='closet')drawCloset();if(v==='log')drawLog();if(v==='formula')drawFormula();if(v==='today'&&outfit)drawCond();scrollTo(0,0);}
+function route(){const v=view();for(const k of['today','closet','log','formula'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='closet')drawCloset();if(v==='log')drawLog();if(v==='formula')drawFormula();if(v==='today'&&outfit){drawCond();drawWish();}scrollTo(0,0);}
 addEventListener('hashchange',()=>{takeLink();route();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){touched=true;act[b.dataset.act]?.(b.dataset);return;}
   const g=e.target.closest('#lay [data-slot]');if(g){open=g.dataset.slot;allc=false;grp={};drawRows();$('r-'+open).scrollIntoView({block:innerWidth<680?'start':'nearest',behavior:'smooth'});}});

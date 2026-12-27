@@ -104,6 +104,10 @@ details.more>div{display:grid;gap:14px;padding-top:6px}
 .card:hover b{text-decoration:underline}
 .card .hold{aspect-ratio:74/96;margin-bottom:6px}
 
+.wish{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 16px;margin-top:22px}
+.wish .shot{display:block;aspect-ratio:1/1;padding:12px;margin-bottom:8px;background:var(--floor)}.wish .card svg{height:100%;aspect-ratio:auto;margin:0}
+.wish .card span{display:block}.wish .hold.sq{aspect-ratio:1/1;background:var(--paper2)}.wish .btn{padding-inline:0;min-height:44px;font-size:15px}
+#toast{width:max-content;max-width:calc(100vw - 32px)}#toast button{flex:none;white-space:nowrap}
 .two{display:grid;gap:36px;margin-top:26px}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 24px}
 .items li{display:grid;grid-template-columns:44px 1fr 48px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -192,6 +196,7 @@ select{min-height:46px;width:100%;padding:8px 12px;border:1.5px solid var(--edge
  <section class="band"><div class="wrap"><h2>왜 이 조합인가</h2><div class="why" id="why"></div></div></section>
  <section class="band floor"><div class="wrap"><h2>다음 6일 미리 보기</h2><p class="lead" style="color:inherit" id="weeklead"></p><div class="strip" id="week"></div></div></section>
  <section class="band alt"><div class="wrap"><h2>선호 LOOK 7개에서 시작하기</h2><p class="lead">겨울 컬러조합 7개입니다. 하나를 펼친 뒤 마음에 드는 항목만 고정하고 나머지를 바꿔 보세요.</p><div class="strip" id="looks"></div></div></section>
+ <section class="band"><div class="wrap"><h2>더 있으면 좋을 옷</h2><p class="lead" id="wishlead"></p><a class="btn on" id="wishgo" href="#closet" style="text-decoration:none;margin-top:16px" hidden>내 옷장에 옷 넣기</a><ul class="wish" id="wish"></ul></div></section>
 </main>
 
 <main id="v-closet" hidden><section class="band"><div class="wrap"><h2>내 옷장</h2><p class="lead">가진 옷을 넣으면 오늘 화면에서 내 옷장만으로 조합할 수 있습니다.</p>

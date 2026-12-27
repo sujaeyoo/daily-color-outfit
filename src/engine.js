@@ -448,8 +448,32 @@ ggbl: lilac+navy pink+navy`;
     const own=new Set(Object.values(TYPES[slot]).flatMap(t=>t.c)), all=CID.filter(c=>own.has(c)||(!COLORS[c].pat&&!COLORS[c].denim)); const cur=o[slot];
     return all.map(c => { let x; if (cur&&(TYPES[slot][cur.t].c.includes(c)||!own.has(c))) x={...cur,c}; else { const L=candidates(slot,{...cx,scope:'all'},{c},closet).sort((a,b)=>b.w-a.w); x=strip(L[0]); } return {c,v:score({...o,[slot]:x},cx).v}; }).sort((a,b)=>b.v-a.v);
   }
+  // 더 있으면 좋을 옷: 옷장에 한 벌 더했을 때 점수가 GOOD 이상인 새 조합이 몇 개 생기는지 어림한다.
+  // 화면이 멈추지 않게 조금씩 계산하도록 작업 목록(jobs)과 정리 함수(pick)를 나눠 돌려준다
+  const GOOD=88;
+  function wish(cx, closet, seed=1, n=48) {
+    const all={...cx,scope:'all'}, R=rng(seed), core=['outer','top','bottom','shoes'].filter(k=>k!=='outer'||(cx.outer!=='off'&&(cx.temp<=16||cx.outer==='on')));
+    const pool={}, count={}, need={};
+    for (const k of core) { const L=(closet||[]).filter(i=>i.slot===k&&tempOff(TYPES[k][i.t],cx.temp)<=2); need[k]=!L.length; count[k]=L.length||1; const C=need[k]?candidates(k,all):null; pool[k]=need[k]?Array.from({length:16},()=>strip(draw(C,R))):L.map(strip); }
+    const out=[], jobs=[];
+    for (const k of core) {
+      const rest=core.filter(q=>q!==k), size=rest.reduce((a,q)=>a*count[q],1), mates=Array.from({length:n},()=>Object.fromEntries(rest.map(q=>[q,pool[q][R()*pool[q].length|0]])));
+      const seen=new Map(); for (const x of candidates(k,all)) { const id=x.t+'|'+x.c, y=seen.get(id); if (!y||x.w>y.w) seen.set(id,x); }
+      const mw=Math.max(...[...seen.values()].map(x=>x.w)), own=(closet||[]).filter(i=>i.slot===k);
+      for (const x of seen.values()) {
+        if (own.some(i=>i.t===x.t&&i.c===x.c)) continue;
+        // 가진 옷과 색이나 종류가 겹칠수록 순위를 낮춘다
+        const same=own.reduce((m,i)=>Math.min(m, dE(i.c,x.c)<12 ? (i.t===x.t||TYPES[k][i.t].grp===TYPES[k][x.t].grp ? .3 : .55) : i.t===x.t ? .75 : 1),1);
+        jobs.push(() => { const it=strip(x); let g=0,b=-1,best=null; for (const m of mates) { const v=score({...m,[k]:it},cx).v; if (v>=GOOD) g++; if (v>b) { b=v; best=m; } }
+          out.push({slot:k,...it,gain:size*g/n,share:g/n,need:need[k],mates:best,rank:(size*g/n+.02*b/100)*same*(x.w/mw)**.2*(need[k]?4:1)}); });
+      }
+    }
+    // 한 칸에서 두 벌까지, 종류와 색이 겹치지 않게 고른다
+    const pick = (lim=6) => { const L=[]; for (const x of out.sort((a,b)=>b.rank-a.rank)) { const s=L.filter(y=>y.slot===x.slot); if (s.length<2&&!s.some(y=>y.t===x.t||dE(y.c,x.c)<12)&&L.filter(y=>y.c===x.c).length<2) L.push(x); if (L.length===lim) break; } return L.sort((a,b)=>b.need-a.need||b.gain-a.gain); };
+    return {jobs,pick};
+  }
   const title = o => { const a=o.outer||o.top, b=o.bottom; return a.c===b.c&&o.outer ? [COLORS[a.c].n,COLORS[o.top.c].n] : [COLORS[a.c].n,COLORS[b.c].n]; };
 
-  return {SHEER,COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
+  return {wish,GOOD,SHEER,COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
 })();
 if (typeof module!=='undefined') module.exports=Engine;
