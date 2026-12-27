@@ -108,6 +108,7 @@ details.more>div{display:grid;gap:14px;padding-top:6px}
 .card{scroll-snap-align:start;display:block;width:100%;line-height:1.3}
 .card svg{display:block;width:100%;height:auto;aspect-ratio:74/96;margin-bottom:6px}
 .card b{display:block;font-weight:600}.card span{font-size:14px}
+.strip .src1{display:inline-block;font-size:14px;padding:12px 0;min-height:44px}
 .card:hover b{text-decoration:underline}
 .card .hold{aspect-ratio:74/96;margin-bottom:6px}
 
@@ -203,7 +204,8 @@ select{min-height:46px;width:100%;padding:8px 12px;border:1.5px solid var(--edge
  <section class="band"><div class="wrap"><h2>왜 이 조합인가</h2><div class="why" id="why"></div></div></section>
  <section class="band floor"><div class="wrap"><h2>다음 6일 미리 보기</h2><p class="lead" style="color:inherit" id="weeklead"></p><div class="strip" id="week"></div></div></section>
  <section class="band alt"><div class="wrap"><h2>선호 LOOK 7개에서 시작하기</h2><p class="lead">겨울 컬러조합 7개입니다. 하나를 펼친 뒤 마음에 드는 항목만 고정하고 나머지를 바꿔 보세요.</p><div class="strip" id="looks"></div></div></section>
- <section class="band"><div class="wrap"><h2>더 있으면 좋을 옷</h2><p class="lead" id="wishlead"></p><a class="btn on" id="wishgo" href="#closet" style="text-decoration:none;margin-top:16px" hidden>내 옷장에 옷 넣기</a><ul class="wish" id="wish"></ul></div></section>
+ <section class="band"><div class="wrap"><h2>핀터레스트에서 가져온 조합</h2><p class="lead" id="pinlead"></p><div class="strip" id="pins"></div></div></section>
+ <section class="band alt"><div class="wrap"><h2>더 있으면 좋을 옷</h2><p class="lead" id="wishlead"></p><a class="btn on" id="wishgo" href="#closet" style="text-decoration:none;margin-top:16px" hidden>내 옷장에 옷 넣기</a><ul class="wish" id="wish"></ul></div></section>
 </main>
 
 <main id="v-closet" hidden><section class="band"><div class="wrap"><h2>내 옷장</h2><p class="lead">가진 옷을 넣으면 오늘 화면에서 내 옷장만으로 조합할 수 있습니다.</p>
@@ -218,18 +220,19 @@ select{min-height:46px;width:100%;padding:8px 12px;border:1.5px solid var(--edge
 
 <main id="v-formula" hidden>
  <section class="band dark"><div class="wrap"><h2>조합 점수 100점의 구성</h2><p class="lead">레퍼런스에 실제로 나온 색 쌍을 가장 크게 봅니다. 나머지는 색채 연구와 남성복 매체의 규칙으로 채웁니다. 배점은 연구 결과가 아니라 이 프로그램을 설계하며 정한 값입니다.</p><ul class="w" id="weights"></ul></div></section>
- <section class="band"><div class="wrap"><h2>색 하나를 고르면 근거가 있는 짝</h2><p class="lead">출처에 함께 나온 색만 보여 줍니다. 막대는 근거의 양입니다. 선호 LOOK은 2.2배로 셉니다.</p><div style="margin-top:20px" class="sws" id="pcol"></div><ul class="partner" id="plist"></ul></div></section>
+ <section class="band"><div class="wrap"><h2>색 하나를 고르면 근거가 있는 짝</h2><p class="lead">출처에 함께 나온 색만 보여 줍니다. 막대는 근거의 양입니다. 선호 LOOK은 2.2배, 핀터레스트는 절반으로 셉니다.</p><div style="margin-top:20px" class="sws" id="pcol"></div><ul class="partner" id="plist"></ul></div></section>
  <section class="band alt"><div class="wrap"><h2>검증 결과와 한계</h2><div class="facts num" id="facts"></div>
   <ul class="lead" style="display:grid;gap:8px;margin-top:26px">
-   <li>검증 방법: 레퍼런스 착장 22벌을 한 벌씩 채점했습니다. 그 착장이 나온 출처는 근거표에서 뺐습니다. 무작위 조합 1,500벌과 비교했습니다.</li>
-   <li>평균 67은 방향은 맞지만 강한 예측력은 아니라는 뜻입니다. 점수는 정답이 아니라 후보를 거르는 기준으로 쓰세요.</li>
-   <li>더스티핑크 셔츠 착장 2벌은 백분위 31과 6입니다. 근거가 적어 이 식이 저평가합니다.</li>
-   <li>선호 LOOK 5, 6, 7도 자기 근거를 빼면 44, 21, 42로 중간 아래입니다. 그래서 실제 추천에는 LOOK 7개를 모두 넣어 계산합니다.</li>
+   <li>검증 방법: 레퍼런스 착장 43벌을 한 벌씩 채점했습니다. 그 착장이 나온 출처는 근거표에서 뺐습니다. 무작위 조합 1,500벌과 비교했습니다.</li>
+   <li>66은 방향은 맞지만 강한 예측력은 아니라는 뜻입니다. 점수는 정답이 아니라 후보를 거르는 기준으로 쓰세요.</li>
+   <li>핀터레스트 착장은 42로 무작위보다 낮습니다. 흰 셔츠에 크림 반바지처럼 위아래 색이 비슷한 차림을 이 식이 낮게 봅니다. 그래서 핀의 색 쌍은 매체 원문의 절반만 셉니다.</li>
+   <li>더스티핑크 셔츠 착장 2벌은 백분위 38과 5입니다. 근거가 적어 이 식이 저평가합니다.</li>
+   <li>선호 LOOK 5, 6, 7도 자기 근거를 빼면 32, 44, 30으로 중간 아래입니다. 그래서 실제 추천에는 LOOK 7개를 모두 넣어 계산합니다.</li>
    <li>색 조화 연구는 옷이 아닌 색 사각형으로 실험했습니다. 남성복 연구의 평가자는 239명이고 여성이 69%입니다.</li>
    <li>피부 톤은 근거가 약해 3점만 줍니다. 2023년 연구는 피부색의 영향이 작다고 보고했습니다.</li>
    <li>밝은 바지에 검정 신발을 피하라는 클래식 조언도 있습니다. 선호 LOOK 1과 3이 이 구성이라 감점하지 않습니다.</li>
   </ul></div></section>
- <section class="band"><div class="wrap"><h2>출처 <span id="nsrc"></span>건</h2><p class="lead">‘요약 확인’은 원문이 아닌 초록이나 검색 요약만 읽은 자료입니다.</p><ul class="src" id="srcs"></ul></div></section>
+ <section class="band"><div class="wrap"><h2>출처 <span id="nsrc"></span>건</h2><p class="lead">‘요약 확인’은 원문이 아닌 초록이나 검색 요약만 읽은 자료입니다. 핀터레스트 핀은 제목과 검색 요약으로 확인했습니다.</p><ul class="src" id="srcs"></ul></div></section>
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 <script>
@@ -372,7 +375,7 @@ const Engine = (() => {
       ma1:   T('항공 점퍼',2,[0,13],'st ame min','khaki black navy charcoal dbrown burgundy','나일론','ma1'),
       must:  T('무스탕',2.6,[-10,7],'ame min','brown dbrown black charcoal','스웨이드 가죽','must'),
       blou:  T('블루종',3,[2,15],'min biz','charcoal black navy khaki dbrown beige grey','울 면 나일론','blou',1.2),
-      field: T('야상',2,[2,15],'ame st','khaki beige black dbrown navy','면 나일론','field'),
+      field: T('야상',2,[2,15],'ame st','khaki beige black dbrown navy camel','면 나일론','field'),
       suede: T('스웨이드 자켓',3.2,[8,18],'ame min biz','dbrown brown camel khaki','스웨이드','blou'),
       lea:   T('레더 자켓',2.6,[4,16],'st min','black dbrown charcoal burgundy','가죽','blou',.8),
       blazer:T('블레이저',4.6,[7,20],'biz min','navy charcoal grey dbrown khaki beige black','울 트위드 코듀로이','blazer',1.2),
@@ -398,7 +401,7 @@ const Engine = (() => {
       lshirt:T('린넨 셔츠',3,[18,33],'min ame biz','white sky cream beige navy khaki lilac sage black','린넨','shirt',.8),
       dshirt:T('데님 셔츠',2.6,[3,22],'ame','mdenim ldenim ddenim black charcoal grey','데님|워싱 데님|강한 워싱 데님','shirt',.8),
       flan:  T('플란넬 셔츠',2.4,[0,18],'ame','khaki navy burgundy grey dbrown green charcoal','플란넬','shirt',.7),
-      sweat: T('맨투맨',1.8,[-10,20],'st ame min','grey lgrey charcoal black cream navy khaki burgundy green dbrown oat','면','sweat'),
+      sweat: T('맨투맨',1.8,[-10,20],'st ame min','grey lgrey charcoal black cream navy khaki burgundy green dbrown oat','면 나일론','sweat'),
       halfs: T('하프집 맨투맨',1.8,[-8,18],'st ame min','grey navy charcoal black cream green dbrown','면','halfs',.5),
       rugby: T('럭비 셔츠',2.1,[5,21],'ame st','navy green burgundy black dbrown','면','rugby',.4),
       hood:  T('후디',1.4,[-10,19],'st','grey lgrey charcoal black cream navy khaki dbrown green burgundy','면','hood'),
@@ -408,13 +411,13 @@ const Engine = (() => {
       breton:T('스트라이프 티셔츠',2.2,[11,25],'min ame','white cream navy black grey','면','breton',.5),
       tank:  T('민소매',1.2,[27,45],'st','white black grey khaki navy','면','tank',.2),
       tee:   T('반팔 티셔츠',1.6,[21,45],'st ame min','white black grey cream navy khaki charcoal sky','면','tee',1.3),
-      pique: T('피케 셔츠',3,[21,45],'min biz','navy white black cream khaki sky pink lilac sage butter','면','poloS'),
+      pique: T('피케 셔츠',3,[21,45],'min biz','navy white black cream khaki sky pink lilac sage butter grey','면','poloS'),
       sshirt:T('반팔 셔츠',3,[22,45],'min biz ame','white sky cream bstripe lilac butter sage pink navy khaki black','린넨 면','shirtS'),
     },
     bottom: {
       slacks:T('울 슬랙스',4.5,[-30,20],'min biz','charcoal grey black navy beige cream dbrown khaki lgrey','울 플란넬','slacks',1.4),
       band:  T('밴딩 슬랙스',3.2,[3,27],'min st biz','black charcoal grey navy beige khaki dbrown','폴리에스터 울','band',.8),
-      chino: T('치노 팬츠',3.2,[2,28],'min biz ame','beige khaki navy cream dbrown black charcoal grey oat','면','chino',1.2),
+      chino: T('치노 팬츠',3.2,[2,28],'min biz ame','beige khaki navy cream dbrown black charcoal grey oat brown','면','chino',1.2),
       denim: T('데님 팬츠',2.2,[-10,25],'min ame st','ldenim mdenim ddenim black charcoal grey cream white','데님|워싱 데님|강한 워싱 데님|찢어진 데님','denim',1.4),
       cord:  T('코듀로이 팬츠',3,[-30,14],'ame min biz','dbrown brown beige khaki navy cream charcoal black burgundy','코듀로이','cord',.9),
       fatig: T('퍼티그 팬츠',2,[-2,26],'ame st','khaki black beige navy charcoal','면','fatig',.9),
@@ -430,7 +433,7 @@ const Engine = (() => {
       dshort:T('데님 반바지',1.5,[25,45],'st ame','mdenim ldenim ddenim black charcoal grey','데님|워싱 데님|강한 워싱 데님|찢어진 데님','shorts',.6),
     },
     shoes: {
-      sneak: T('레더 스니커즈',2.4,[-5,45],'min st biz','white black cream grey','가죽','sneak',1.1),
+      sneak: T('레더 스니커즈',2.4,[-5,45],'min st biz','white black cream grey brown','가죽','sneak',1.1),
       retro: T('레트로 스니커즈',1.8,[-5,45],'st min ame','black white grey navy dbrown burgundy cream green khaki','스웨이드 나일론','retro',1.2),
       canvas:T('캔버스화',1.6,[8,45],'st ame','black white cream navy khaki','캔버스','canvas',.8),
       gat:   T('독일군 스니커즈',2.4,[-2,45],'min ame biz','white cream grey black beige','가죽 스웨이드','gat',.9),
@@ -549,6 +552,9 @@ const Engine = (() => {
     skin:{t:'Eye color is more important than skin color for clothing color aesthetics', by:'Perrett 외, St Andrews, 2023', u:'https://research-portal.st-andrews.ac.uk/en/publications/eye-color-is-more-important-than-skin-color-for-clothing-color-ae/', k:'abs', use:'옷 색 선택에서 피부색의 영향은 작음. 그래서 피부 톤 배점은 3점만 부여'},
     temp:{t:'기온별 옷차림 (MTN 뉴스)', by:'머니투데이방송, 2020', u:'https://news.mtn.co.kr/news-detail/2020092108575288112', k:'abs', use:'4도 이하 패딩과 두꺼운 코트, 5~8도 코트와 히트텍, 9~11도 자켓과 야상, 23도부터 반팔'},
     jean:{t:'Which Color Jeans Go With Everything?', by:'Real Men Real Style, 2026', u:'https://www.realmenrealstyle.com/match-jeans/', k:'media', use:'일부러 물을 뺀 청바지는 훨씬 캐주얼하고, 찢어진 스타일은 피하라는 안내. 데님 워싱의 격식에 반영'},
+    pin: {t:'핀터레스트 남자 코디 핀 118개', by:'Pinterest', k:'pin', use:'서로 다른 핀 2개 이상에서 겹친 색 쌍과, 색이 부위별로 적힌 착장. 핀의 제목과 검색 요약으로 확인. 근거 비중은 매체 원문의 절반'},
+    pn26:{t:'The intentional man: 2026 Men\u2019s Trend Report', by:'Pinterest Newsroom, 2026', u:'https://newsroom.pinterest.com/en-gb/news/men-trend-report-2026/', k:'media', use:'리포트에 실린 사진의 착장. 카키 니트 조끼와 크림 셔츠, 캐멀 자켓과 크림, 다크브라운 가죽 자켓과 블랙 터틀넥'},
+    pn25:{t:'Pinterest Men\u2019s Trend Report', by:'Pinterest Newsroom, 2025', u:'https://newsroom.pinterest.com/news/the-pinterest-mens-trend-report', k:'media', use:'리포트에 실린 사진의 착장. 러스트 상의와 블랙 바지, 그린 후디와 버터옐로 볼캡'},
     unde:{t:'Should Your Undershirt Show?', by:'Real Men Real Style, 2026', u:'https://www.realmenrealstyle.com/should-undershirt-show/', k:'media', use:'흰 셔츠 안에는 피부색에 가까운 이너가 1순위, 회색이 2순위'},
   };
 
@@ -582,6 +588,29 @@ ggbl: lilac+navy pink+navy`;
   const addEv = (a,b,s,w) => { const e = EV[key(a,b)] ||= {w:0,s:[]}; if (!e.s.includes(s)) e.s.push(s); e.w += w; };
   PAIR_TXT.trim().split('\n').forEach(l => { const [s,r] = l.split(': '); r.split(' ').forEach(p => { const [a,b]=p.split('+'); if(!COLORS[a]||!COLORS[b]) throw Error(p); addEv(a,b,s,1); }); });
 
+  // 핀터레스트: 서로 다른 핀 2개 이상에서 확인한 색 쌍과 대표 핀 번호. 근거 비중은 매체 원문의 절반
+  const PIN_W = .5, PIN = {}, pinUrl = id => 'https://www.pinterest.com/pin/'+id+'/';
+  const PIN_TXT = `
+navy+white=843580573994323059 grey+navy=843580573994323059 grey+white=843580573994323059 brown+grey=843580573994323059
+charcoal+navy=843580573994553984 beige+sky=595319644498029365 beige+navy=595319644498029365 navy+sky=595319644498029365
+brown+navy=595319644498029365 brown+dbrown=830914200006127667 black+navy=167970261086061166 burgundy+navy=167970261086061166
+black+brown=485403666108858365 mdenim+navy=34551122137860712 mdenim+white=34551122137860712 ddenim+navy=404901822730851114
+ddenim+white=404901822730851114 burgundy+ddenim=404901822730851114 dbrown+ddenim=474496510713013408 khaki+navy=828240187757287937
+khaki+white=828240187757287937 brown+khaki=10203536650683142 camel+khaki=10203536650683142 brown+cream=325736985573018891
+beige+brown=828521662745485417 beige+dbrown=608971180833080142 ldenim+white=127226758217861333 burgundy+grey=303570831157361239
+beige+grey=28217935149576815 beige+white=28217935149576815 charcoal+grey=735846026622855158 black+khaki=392728030013329260
+dbrown+khaki=392728030013329260 charcoal+khaki=52424783159380355 black+grey=390405861432132743 cream+navy=122793527344789406
+black+charcoal=787285578658243349 black+white=351140102220802039 ddenim+grey=390405861422987981 black+camel=671599363178716220
+grey+khaki=323062973249696647 khaki+mdenim=77053843609072597 brown+white=10766486603545658 brown+ddenim=10766486603545658
+cream+white=240661173833226868 cream+dbrown=622693086022048741 black+cream=1003739835735889855 beige+black=390405861425585861
+beige+camel=843580573995857835`;
+  PIN_TXT.trim().split(/\s+/).forEach(l => { const [p,id]=l.split('='), [a,b]=p.split('+'); if(!COLORS[a]||!COLORS[b]) throw Error(l); PIN[key(a,b)]=id; addEv(a,b,'pin',PIN_W); });
+  // 핀터레스트 공식 리포트 사진에서 확인한 색 쌍
+  const REPORT_TXT = `
+pn26: dbrown+black khaki+cream cream+dbrown khaki+dbrown camel+cream camel+dbrown sage+ddenim
+pn25: rust+black black+beige green+butter green+beige khaki+white`;
+  REPORT_TXT.trim().split('\n').forEach(l => { const [s,r]=l.split(': '); r.split(' ').forEach(p => { const [a,b]=p.split('+'); addEv(a,b,s,PIN_W); }); });
+
   // ---------- 레퍼런스 착장 (원문에 부위가 명시된 것만) ----------
   const g = (t,c,m) => ({t,c,m});
   const LOOKS = [
@@ -611,7 +640,33 @@ ggbl: lilac+navy pink+navy`;
     m('M14','gqpk','더스티핑크 셔츠, 네이비 슬랙스',{top:'ox/pink',bottom:'slacks/navy'}),
     m('M15','gqpk','더스티핑크 셔츠, 연청 데님',{top:'ox/pink',bottom:'denim/ldenim'}),
   ];
-  const REFS = [...LOOKS.map(l => ({...l,s:'look'})), ...MEDIA];
+  // 핀터레스트 착장: 상의, 하의, 신발 색이 모두 적힌 핀에서 계절과 스타일이 겹치지 않게 고름
+  const pn = (id,pid,n,o) => ({...m(id,'pin',n,o),u:pinUrl(pid)});
+  const PINS = [
+    pn('P1','843580573994553984','네이비 블레이저, 흰 셔츠, 차콜 바지, 브라운 로퍼',{outer:'blazer/navy',top:'dress/white',bottom:'slacks/charcoal',shoes:'loafer/brown'}),
+    pn('P2','830914200006127667','네이비 블레이저, 스카이블루 셔츠, 브라운 치노, 다크브라운 로퍼',{outer:'blazer/navy',top:'ox/sky',bottom:'chino/brown',shoes:'loafer/dbrown'}),
+    pn('P3','34551122137860712','네이비 블레이저, 흰 헨리넥, 중청, 버건디 태슬 로퍼',{outer:'blazer/navy',top:'henley/white',bottom:'denim/mdenim',shoes:'tassel/burgundy'}),
+    pn('P4','608971180833080142','연청 셔츠, 베이지 치노, 다크브라운 로퍼와 벨트',{top:'dshirt/ldenim',bottom:'chino/beige',shoes:'loafer/dbrown',belt:'lea/dbrown'}),
+    pn('P5','127226758217861333','스카이블루 셔츠, 연청, 흰 스니커즈',{top:'ox/sky',bottom:'denim/ldenim',shoes:'sneak/white'}),
+    pn('P6','285345326387820435','네이비 하프집업, 차콜 바지, 다크브라운 로퍼',{top:'half/navy',bottom:'slacks/charcoal',shoes:'loafer/dbrown'}),
+    pn('P7','374009944031922122','차콜 니트, 네이비 치노, 다크브라운 구두',{top:'knit/charcoal',bottom:'chino/navy',shoes:'oxf/dbrown'}),
+    pn('P8','392728030013329260','블랙 니트, 카키 치노, 다크브라운 처카',{top:'knit/black',bottom:'chino/khaki',shoes:'chukka/dbrown'}),
+    pn('P9','476255729325110312','블랙 피코트, 그레이 터틀넥, 블랙 바지, 블랙 첼시부츠',{outer:'pea/black',top:'turtle/grey',bottom:'slacks/black',shoes:'chel/black'}),
+    pn('P10','363525001150539995','네이비 피코트, 흰 바탕 줄무늬 티, 브라운 치노, 다크브라운 부츠',{outer:'pea/navy',top:'breton/white',bottom:'chino/brown',shoes:'chel/dbrown'}),
+    pn('P11','417708934165663122','네이비 필드 자켓, 데님 셔츠, 베이지 치노, 흰 스니커즈',{outer:'field/navy',top:'dshirt/mdenim',bottom:'chino/beige',shoes:'sneak/white'}),
+    pn('P12','351140102220802039','카키 야상, 흰 티셔츠, 흑청, 블랙 첼시부츠',{outer:'field/khaki',top:'tee/white',bottom:'denim/black',shoes:'chel/black'}),
+    pn('P13','240661173833226868','브라운 셔츠 자켓, 흰 티셔츠, 크림 바지, 흰 스니커즈',{outer:'chore/brown',top:'tee/white',bottom:'chino/cream',shoes:'sneak/white'}),
+    pn('P14','390405861425585861','블랙 라이더 자켓, 그레이 터틀넥, 베이지 치노, 흰 하이탑',{outer:'lea/black',top:'turtle/grey',bottom:'chino/beige',shoes:'high/white'}),
+    pn('P15','431712314264807516','네이비 니트, 진청, 브라운 스웨이드 처카',{top:'knit/navy',bottom:'denim/ddenim',shoes:'chukka/brown'}),
+    pn('P16','924786104711578682','흰 폴로 셔츠, 카키 바지, 브라운 스니커즈',{top:'pique/white',bottom:'chino/khaki',shoes:'sneak/brown'}),
+    pn('P17','585819864076672868','네이비 폴로 셔츠, 베이지 바지, 흰 스니커즈',{top:'pique/navy',bottom:'slacks/beige',shoes:'sneak/white'}),
+    pn('P18','646196246540171562','그레이 폴로 셔츠, 네이비 반바지, 흰 캔버스화',{top:'pique/grey',bottom:'shorts/navy',shoes:'canvas/white'}),
+    pn('P19','1120270476051703102','흰 린넨 셔츠, 크림 반바지, 크림 스니커즈',{top:'lshirt/white',bottom:'shorts/cream',shoes:'sneak/cream'}),
+    m('P20','pn26','카키 니트 조끼, 크림 셔츠, 다크브라운 바지, 네이비 볼캡',{top:'kvest/khaki',bottom:'chino/dbrown',hat:'cap/navy'}),
+    m('P21','pn26','캐멀 자켓, 크림 셔츠와 바지, 다크브라운 가죽 가방',{outer:'field/camel',top:'ox/cream',bottom:'chino/cream',bag:'boston/dbrown'}),
+  ];
+  const PINF = {pin:.92,pn26:.92,pn25:.92}; // 매체 원문(.95)보다 조금 낮게 계산
+  const REFS = [...LOOKS.map(l => ({...l,s:'look'})), ...MEDIA, ...PINS];
   // 선호 LOOK의 색 쌍은 출처 2.2건으로 계산
   const flat = c => c==='mstripe'||c==='mcheck' ? null : c;
   LOOKS.forEach(l => { const ks = ['outer','top','bottom','shoes','bag','scarf']; ks.forEach((a,i) => ks.slice(i+1).forEach(b => { const x=l.o[a],y=l.o[b]; if(x&&y&&flat(x.c)&&flat(y.c)&&x.c!==y.c) addEv(x.c,y.c,'look',2.2); })); });
@@ -647,7 +702,7 @@ ggbl: lilac+navy pink+navy`;
   const PW = {outer_bottom:.26,outer_top:.2,top_bottom:.18,bottom_shoes:.17,outer_scarf:.08,top_scarf:.05,outer_hat:.03,top_hat:.02,bag_bottom:.03};
   const PWK = Object.entries(PW).map(([k,w]) => [...k.split('_'),w]);
   const simTo = (o,r) => { let s=0,w=0; for (const [k,x] of [['outer',.3],['top',.22],['bottom',.32],['shoes',.16]]) { const a=o[k],b=r.o[k]; if (!b) { if (a&&k==='outer') w+=x*.6; continue; } w+=x; if (a) s+=x*Math.exp(-dE(a.c,b.c)/20); } return s/w; };
-  const nearest = (o,skip) => { let best=null; for (const r of REFS) { if (r.id===skip) continue; const s=simTo(o,r)*(r.s==='look'?1:.95); if (!best||s>best.s) best={r,s}; } return best; };
+  const nearest = (o,skip) => { let best=null; for (const r of REFS) { if (r.id===skip) continue; const s=simTo(o,r)*(r.s==='look'?1:PINF[r.s]||.95); if (!best||s>best.s) best={r,s}; } return best; };
   const midIndex = o => { const A=area(o), ks=Object.keys(A).filter(k=>o[k]); let s=0,w=0; for (let i=0;i<ks.length;i++) for (let j=i+1;j<ks.length;j++) { const x=A[ks[i]]*A[ks[j]]; w+=x; s+=x*pair(o[ks[i]].c,o[ks[j]].c).sim; } return w?s/w:0; };
   const cal = (() => { const v=REFS.map(r=>midIndex(r.o)), mu=v.reduce((a,b)=>a+b)/v.length, sd=Math.sqrt(v.reduce((a,b)=>a+(b-mu)**2,0)/v.length); return {mu,sd}; })();
   const BLK=['black','charcoal','navy'], BRN=['dbrown','brown','camel','burgundy'];
@@ -655,6 +710,8 @@ ggbl: lilac+navy pink+navy`;
   const COOL={white:1,black:1,charcoal:1,grey:1,lgrey:1,navy:1,sky:1,blue:1,pink:.9,plum:1,burgundy:.8,bstripe:1,mstripe:1,mcheck:1,green:.6,cream:.5,dbrown:.4,khaki:.3,oat:.4,beige:.2,camel:.1,brown:.2,rust:.1,mustard:.1,lilac:1,sage:.5,butter:.3};
   // 워싱: 이름, 격식에서 빼는 값, 추천에 나오는 비중. 색은 전체 밝기로 따로 고른다
   const WASH={'데님':{n:'워싱 없음',f:0,w:1},'워싱 데님':{n:'은은한 워싱',f:.1,w:.6},'강한 워싱 데님':{n:'강한 워싱',f:.5,w:.12},'찢어진 데님':{n:'찢어짐',f:.9,w:.06}};
+  // 한 종류 안에서 드문 소재의 비중
+  const MW={sweat:{'나일론':.35}}, mw=(t,q)=>WASH[q]?.w??MW[t]?.[q]??1;
   const isDenim=(k,t)=>!!TYPES[k]?.[t]?.m.includes('데님'), fOf=(k,x)=>TYPES[k][x.t].f-(WASH[x.m]?.f||0), cloth1=x=>WASH[x.m]?'데님':x.m;
   // 크림, 화이트 데님은 워싱을 나누지 않는다
   const mats=(k,t,c)=>isDenim(k,t)&&['cream','white'].includes(c)?['데님']:TYPES[k][t].m;
@@ -712,7 +769,7 @@ ggbl: lilac+navy pink+navy`;
     const build = lv => { const L=[]; for (const [t,d] of Object.entries(TYPES[slot])) {
       if (lk.t ? lk.t!==t : (lv<3&&!inRange(d,cx.temp)) || (lv<2&&cx.style!=='all'&&!d.s.includes(cx.style)&&slot!=='belt'&&slot!=='inner') || (lv<2&&cx.occ==='work'&&d.grp==='반바지') || (lv<1&&core&&Math.abs(d.f-OCC[cx.occ].f)>2.2)) continue;
       let tw=d.w*Math.exp(-(((d.f-OCC[cx.occ].f)/1.25)**2)/2); if (['inner','scarf','hat','belt'].includes(slot)) tw=d.w;
-      for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { const M=lk.m?d.m.filter(q=>q===lk.m):mats(slot,t,c).filter(q=>lv>1||cx.occ!=='work'||!WASH[q]||WASH[q].f<.3), ws=M.reduce((s,q)=>s+(WASH[q]?.w??1),0); for (const mm of M) L.push({c,t,m:mm,w:tw*COLORS[c].p*(WASH[mm]?.w??1)/(lk.m&&!WASH[mm]?d.m.length:ws)}); } } return L; };
+      for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { const M=lk.m?d.m.filter(q=>q===lk.m):mats(slot,t,c).filter(q=>lv>1||cx.occ!=='work'||!WASH[q]||WASH[q].f<.3), ws=M.reduce((s,q)=>s+mw(t,q),0); for (const mm of M) L.push({c,t,m:mm,w:tw*COLORS[c].p*mw(t,mm)/(lk.m&&!WASH[mm]?d.m.length:ws)}); } } return L; };
     let L=[]; for (let lv=0;lv<3&&!L.length;lv++) L=build(lv); if (!L.length) L=build(3).sort((a,b)=>tempOff(TYPES[slot][a.t],cx.temp)-tempOff(TYPES[slot][b.t],cx.temp)); if (!L.length&&lk.m) return candidates(slot,cx,{...lk,m:undefined},closet);
     return L;
   }
@@ -783,7 +840,7 @@ ggbl: lilac+navy pink+navy`;
   }
   const title = o => { const ak=o.outer?'outer':'top', a=o[ak], b=o.bottom, A=cname(a.c,ak,a.t); return a.c===b.c&&o.outer ? [A,cname(o.top.c,'top',o.top.t)] : [A,cname(b.c,'bottom',b.t)]; };
 
-  return {WASH,isDenim,mats,cname,wish,GOOD,SHEER,COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
+  return {WASH,isDenim,mats,cname,wish,GOOD,SHEER,COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,PINS,PIN,pinUrl,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
 })();
 </script>
 <script>
@@ -811,6 +868,7 @@ const Draw = (() => {
       else if (x.m==='트위드'||x.m==='플란넬'||(x.m==='울'&&slot==='outer')||(x.m==='캐시미어'&&slot==='outer')) { w=11;h=11;tr='rotate(24)';b=`<path d="M1 2h3M6 5h3M2 8h2M8 9h2" stroke="${c2}" stroke-width="1" opacity=".34"/><path d="M5 1h2M1 5h2M6 8h2" stroke="${c1}" stroke-width="1" opacity=".4"/>`; }
       else if (x.m==='플리스') { w=15;h=14;b=`<path d="M2 5a3 3 0 1 1 4 2M9 3a2.6 2.6 0 1 1 3 3M6 12a2.8 2.8 0 1 1 4-1" fill="none" stroke="${c1}" stroke-width="1.6" opacity=".5"/><path d="M4 9h.1M12 9h.1M1 13h.1" stroke="${c2}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`; }
       else if (x.m==='폴리에스터'&&slot==='top') { w=11;h=10;b=`<path d="M1.5 0V10" stroke="${c1}" stroke-width="2.4" opacity=".5"/><path d="M5.5 0V10" stroke="${c2}" stroke-width="3" opacity=".4"/>`; }
+      else if (x.m==='나일론'&&slot==='top') { w=46;h=54;tr='rotate(12)';b=`<path d="M4 6L17 13L13 27M30 4L25 18L39 25M9 40L22 35L31 47" fill="none" stroke="${c1}" stroke-width="1.5" opacity=".42"/><path d="M6 8L16 15M31 7L27 17M11 42L21 37" fill="none" stroke="${c2}" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>`; }
       else if (x.m==='캔버스'||x.m==='린넨') { w=6;h=6;b=`<path d="M0 1.5H6M0 4.5H6" stroke="${c1}" stroke-width=".8" opacity=".25"/><path d="M1.5 0V6M4.5 0V6" stroke="${c2}" stroke-width=".8" opacity=".3"/>`; }
       else return null; return pat('t'+slot,w,h,b,tr); };
     // 셔츠 스트라이프, 목도리 무늬
@@ -1146,6 +1204,7 @@ const act={
   here(){locate();}, wxre(){loadWx(true);}, auto(){cfg.auto=1;cfg.wd='';drawCond();save();loadWx();},
   scope(d){cfg.scope=d.v;roll();},
   look(d){const l=E.LOOKS.find(q=>q.id===d.v);lock={};setFit(JSON.parse(JSON.stringify(l.o)));drawToday();save();top0();toast(`${l.n}을 펼쳤습니다. 바꾸지 않을 항목을 핀으로 고정하세요.`);},
+  pinfit(d){const p=E.PINS.find(q=>q.id===d.v);if(!p)return;const lk=JSON.parse(JSON.stringify(p.o));hist.push({lock,outfit});setFit({...make(lk,seed(today,n)),...lk});lock={};drawToday();save();top0();toast('핀터레스트 조합을 펼쳤습니다. 적히지 않은 부위는 기온에 맞춰 채웠습니다.');},
   day(d){const w=week[+d.v];if(!w)return;setFit(w.o);drawToday();save();top0();},
   wish(d){const x=wishL[+d.v];if(!x)return;const lk={[x.slot]:{c:x.c,t:x.t,m:x.m}},old=cfg.scope;if(x.slot==='outer')cfg.outer='auto';cfg.scope='closet';const o=make(lk,seed(today,n));cfg.scope=old;setFit(o);lock=lk;drawToday();save();top0();toast(`${name(x.slot,x)}: 내 옷과 맞춰 펼쳤습니다.`);},
   got(d){const x=wishL[+d.v];if(!x)return;const ids=addItems([{slot:x.slot,t:x.t,c:x.c,m:x.m}]);drawWish();if(ids)toast(`${name(x.slot,x)}: 옷장에 넣었습니다.`,()=>{closet=closet.filter(i=>!ids.includes(i.id));ids.forEach(i=>put('closet',i,null));drawWish();});},
@@ -1239,9 +1298,9 @@ function drawWhy(){
   const s=sc(), P=s.P, wt=Object.keys(P).reduce((a,k)=>a+E.W[k],0);
   const lines=[['outer','bottom'],['outer','top'],['top','bottom'],['bottom','shoes'],['scarf','outer'],['scarf','top']].filter(([a,b])=>outfit[a]&&outfit[b]).slice(0,5);
   const nr=s.nr, ref=nr.r.s==='look'?nr.r.n:nr.r.n;
-  paint($('why'),`<div><p class="score num">${Math.round(s.v)}</p><p style="margin-top:12px">가장 가까운 레퍼런스는 ${nr.r.s==='look'?`<b>선호 ${esc(ref)}</b>`:`<b>${esc(ref)}</b> (<a href="${SRC[nr.r.s].u}" target="_blank" rel="noopener">${pub(nr.r.s)}</a>)`}입니다. 색 배치가 ${Math.round(nr.s*100)}% 비슷합니다.</p>
+  paint($('why'),`<div><p class="score num">${Math.round(s.v)}</p><p style="margin-top:12px">가장 가까운 레퍼런스는 ${nr.r.s==='look'?`<b>선호 ${esc(ref)}</b>`:`<b>${esc(ref)}</b> (<a href="${nr.r.u||SRC[nr.r.s].u}" target="_blank" rel="noopener">${pub(nr.r.s)}</a>)`}입니다. 색 배치가 ${Math.round(nr.s*100)}% 비슷합니다.</p>
   <ul class="bars num" style="margin-top:24px">${Object.keys(P).map(k=>`<li><span>${E.WN[k]}</span><span class="t"><i style="width:${(P[k]*100).toFixed(1)}%"></i></span><span>${(P[k]*E.W[k]*100/wt).toFixed(1)} / ${(E.W[k]*100/wt).toFixed(1)}</span></li>`).join('')}</ul></div>
-  <div><h3 style="margin-bottom:10px">색 쌍마다 확인한 근거</h3><ul class="pairs">${lines.map(([a,b])=>{const A=outfit[a].c,B=outfit[b].c,p=E.pair(A,B);return `<li><span class="duo"><i style="${fill(A)}"></i><i style="${fill(B)}"></i></span><p><b>${SLOTS[a]}와 ${SLOTS[b]}</b>, ${cn(A,a,outfit[a].t)} & ${cn(B,b,outfit[b].t)}<br><span class="soft">${A===B?'같은 색입니다. 소재나 질감 차이로 구분합니다.':p.e?p.e.s.slice(0,4).map(s=>s==='look'?'선호 LOOK':`<a href="${SRC[s].u}" target="_blank" rel="noopener">${pub(s)}: ${esc(SRC[s].t)}</a>`).join(', ')+(p.e.s.length>4?` 외 ${p.e.s.length-4}건`:''):'직접 근거로 삼은 출처가 없습니다. 색채 규칙 점수만 반영했습니다.'}</span></p></li>`;}).join('')}</ul></div>`);
+  <div><h3 style="margin-bottom:10px">색 쌍마다 확인한 근거</h3><ul class="pairs">${lines.map(([a,b])=>{const A=outfit[a].c,B=outfit[b].c,p=E.pair(A,B);return `<li><span class="duo"><i style="${fill(A)}"></i><i style="${fill(B)}"></i></span><p><b>${SLOTS[a]}와 ${SLOTS[b]}</b>, ${cn(A,a,outfit[a].t)} & ${cn(B,b,outfit[b].t)}<br><span class="soft">${A===B?'같은 색입니다. 소재나 질감 차이로 구분합니다.':p.e?p.e.s.slice(0,4).map(s=>s==='look'?'선호 LOOK':`<a href="${s==='pin'?E.pinUrl(E.PIN[E.key(A,B)]):SRC[s].u}" target="_blank" rel="noopener">${s==='pin'?'Pinterest: 같은 색 쌍의 핀':pub(s)+': '+esc(SRC[s].t)}</a>`).join(', ')+(p.e.s.length>4?` 외 ${p.e.s.length-4}건`:''):'직접 근거로 삼은 출처가 없습니다. 색채 규칙 점수만 반영했습니다.'}</span></p></li>`;}).join('')}</ul></div>`);
 }
 const card=(o,b,s,at)=>`<button class="card" ${at}>${Draw.svg(o,{lite:1})}<b>${esc(b)}</b><span>${esc(s)}</span></button>`;
 let wt, wrun=0;
@@ -1261,7 +1320,13 @@ function drawWish(){
     $('wish').innerHTML=wishL.map((x,j)=>`<li><button class="card" data-act="wish" data-v="${j}" data-k="ws${j}"><i class="shot">${Draw.svg({[x.slot]:x},{lite:1,box:Draw.box(x.slot,x.t)})}</i><b>${name(x.slot,x)}</b><span>${x.m}, ${line(x)}</span><span class="soft">${(m=>m.length?'어울리는 내 옷: '+m.join(', '):'')(['outer','top','bottom','shoes'].filter(k=>x.mates[k]&&closet.some(q=>q.slot===k&&q.t===x.mates[k].t&&q.c===x.mates[k].c)).slice(0,2).map(k=>name(k,x.mates[k])))}</span></button><button class="btn quiet" data-act="got" data-v="${j}" data-k="wg${j}">옷장에 넣기</button></li>`).join('')||'<li class="soft">지금 옷장에 더할 옷을 찾지 못했습니다.</li>';};
   setTimeout(step,60);
 }
-function drawToday(){drawLay();drawCond();drawRows();drawWearBtn();drawWhy();later();drawWish();}
+// 핀터레스트 조합: 지금 기온에 맞는 것부터
+let pinKey='';
+function drawPins(){const t=cfg.temp;if(pinKey===String(t))return;pinKey=String(t);
+  const off=p=>Object.entries(p.o).filter(([k])=>['outer','top','bottom','shoes'].includes(k)).reduce((s,[k,x])=>s+E.tempOff(TYPES[k][x.t],t),0)+(p.o.outer||t>16?0:4), L=E.PINS.map(p=>[off(p),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  $('pinlead').textContent=`남자 코디 핀과 공식 리포트에서 색이 부위별로 확인된 ${L.length}벌입니다. 체감온도 ${t}도에 맞는 것부터 놓았습니다. 누르면 위에 펼칩니다.`;
+  $('pins').innerHTML=L.map(p=>`<div>${card(p.o,p.n,'',`data-act="pinfit" data-v="${p.id}" data-k="pf${p.id}"`)}<a class="src1" href="${p.u||SRC[p.s].u}" target="_blank" rel="noopener">${p.u?'핀 보기':'리포트 보기'}</a></div>`).join('');$('pins').scrollLeft=0;}
+function drawToday(){drawLay();drawCond();drawRows();drawWearBtn();drawWhy();later();drawPins();drawWish();}
 const top0=()=>$('v-today').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 
 // 내 옷장
@@ -1285,12 +1350,12 @@ function drawCloset(){drawForm();const note=cloud==='on'?'계정에 저장합니
   paint($('clist'),(closet.length?SID.filter(k=>closet.some(i=>i.slot===k)).map(closetPart).join(''):`<div class="empty"><p>아직 넣은 옷이 없습니다. 자주 입는 상의 3벌, 하의 2벌, 신발 1켤레부터 넣어 보세요.</p></div>`)+`<div class="acts" style="margin-top:22px"><button class="btn" data-act="addfit" data-k="addfit">오늘 조합을 통째로 넣기</button></div><p class="small soft" style="margin-top:12px">${note}</p>`);}
 function drawLog(){paint($('llist'),wear.length?`<ul class="log">${wear.slice(0,60).map(w=>`<li><div class="floor">${Draw.svg(w.o,{lite:1})}</div><b style="display:block;margin-top:8px">${and(E.title(w.o))}</b><span class="small soft num">${nice(w.d)}, ${w.temp}도</span><br><button class="btn quiet" data-act="unwear" data-v="${w.d}" data-k="w${w.d}">기록 지우기</button></li>`).join('')}</ul>`:'<div class="empty" style="margin-top:22px"><p>아직 기록이 없습니다. 오늘 화면에서 ‘오늘 이걸로 입기’를 누르면 여기에 쌓입니다.</p><a class="btn on" style="text-decoration:none" href="#today">오늘 조합 보기</a></div>');}
 // 조합식
-const WD={ref:'부위별 색 쌍이 출처에 있는지, 레퍼런스 착장 22벌과 색 배치가 가까운지 봅니다. 피해야 할 쌍은 22%를 깎습니다.',hue:'색상이 비슷하고 채도가 낮을수록 높습니다. (Schloss, Palmer 2011)',light:'아우터, 상의, 하의의 밝기 차이를 봅니다. 색은 다른데 구분이 안 되는 쌍은 낮춥니다.',mid:'완전히 맞춘 조합과 제각각인 조합을 모두 낮춥니다. 정점은 레퍼런스 22벌의 평균입니다. (Gray 외 2014)',point:'강한 색은 한 가지만, 작은 면적에 쓸 때 가장 높습니다.',fit:'상황에 맞는 격식, 기온, 소재 차이를 봅니다.',leather:'신발, 가방, 벨트의 가죽 색이 같은 계열인지 봅니다.',skin:'얼굴에 가까운 상의와 목도리만 봅니다. ‘모름’이면 계산에서 뺍니다.'};
+const WD={ref:'부위별 색 쌍이 출처에 있는지, 레퍼런스 착장 43벌과 색 배치가 가까운지 봅니다. 피해야 할 쌍은 22%를 깎습니다.',hue:'색상이 비슷하고 채도가 낮을수록 높습니다. (Schloss, Palmer 2011)',light:'아우터, 상의, 하의의 밝기 차이를 봅니다. 색은 다른데 구분이 안 되는 쌍은 낮춥니다.',mid:'완전히 맞춘 조합과 제각각인 조합을 모두 낮춥니다. 정점은 레퍼런스 43벌의 평균입니다. (Gray 외 2014)',point:'강한 색은 한 가지만, 작은 면적에 쓸 때 가장 높습니다.',fit:'상황에 맞는 격식, 기온, 소재 차이를 봅니다.',leather:'신발, 가방, 벨트의 가죽 색이 같은 계열인지 봅니다.',skin:'얼굴에 가까운 상의와 목도리만 봅니다. ‘모름’이면 계산에서 뺍니다.'};
 function drawFormula(){
   $('weights').innerHTML=Object.entries(E.W).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li><span class="p num">${v}</span><b>${E.WN[k]}</b><span class="soft">${WD[k]}</span></li>`).join('');
-  $('facts').innerHTML=[[Object.keys(E.EV).length+'쌍','출처에서 확인한 색 쌍'],['22벌','부위까지 명시된 레퍼런스 착장. 선호 LOOK 7벌 포함'],['67','출처를 빼고 채점한 평균 백분위. 무작위면 50']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+  $('facts').innerHTML=[[Object.keys(E.EV).length+'쌍','출처에서 확인한 색 쌍'],['43벌','부위별 색을 확인한 레퍼런스 착장. 선호 LOOK 7벌, 매체 15벌, 핀터레스트 21벌'],['66','출처를 빼고 채점한 선호 LOOK과 매체 착장의 평균 백분위. 무작위면 50'],['42','같은 방법으로 채점한 핀터레스트 착장의 평균 백분위']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
   const L=Object.entries(SRC);$('nsrc').textContent=L.length;
-  $('srcs').innerHTML=L.map(([k,s])=>`<li><b>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</b><br><span class="small soft">${s.by?esc(s.by)+'. ':''}${s.k==='abs'?'요약 확인. ':s.k==='look'?'직접 보내 준 자료. ':'원문 확인. '}</span><br><span class="small">${esc(s.use)}</span></li>`).join('');
+  $('srcs').innerHTML=L.map(([k,s])=>`<li><b>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</b><br><span class="small soft">${s.by?esc(s.by)+'. ':''}${s.k==='abs'||s.k==='pin'?'요약 확인. ':s.k==='look'?'직접 보내 준 자료. ':'원문 확인. '}</span><br><span class="small">${esc(s.use)}</span></li>`).join('');
   drawPartner();
 }
 function drawPartner(){

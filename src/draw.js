@@ -22,6 +22,7 @@ const Draw = (() => {
       else if (x.m==='트위드'||x.m==='플란넬'||(x.m==='울'&&slot==='outer')||(x.m==='캐시미어'&&slot==='outer')) { w=11;h=11;tr='rotate(24)';b=`<path d="M1 2h3M6 5h3M2 8h2M8 9h2" stroke="${c2}" stroke-width="1" opacity=".34"/><path d="M5 1h2M1 5h2M6 8h2" stroke="${c1}" stroke-width="1" opacity=".4"/>`; }
       else if (x.m==='플리스') { w=15;h=14;b=`<path d="M2 5a3 3 0 1 1 4 2M9 3a2.6 2.6 0 1 1 3 3M6 12a2.8 2.8 0 1 1 4-1" fill="none" stroke="${c1}" stroke-width="1.6" opacity=".5"/><path d="M4 9h.1M12 9h.1M1 13h.1" stroke="${c2}" stroke-width="3" stroke-linecap="round" opacity=".6"/>`; }
       else if (x.m==='폴리에스터'&&slot==='top') { w=11;h=10;b=`<path d="M1.5 0V10" stroke="${c1}" stroke-width="2.4" opacity=".5"/><path d="M5.5 0V10" stroke="${c2}" stroke-width="3" opacity=".4"/>`; }
+      else if (x.m==='나일론'&&slot==='top') { w=46;h=54;tr='rotate(12)';b=`<path d="M4 6L17 13L13 27M30 4L25 18L39 25M9 40L22 35L31 47" fill="none" stroke="${c1}" stroke-width="1.5" opacity=".42"/><path d="M6 8L16 15M31 7L27 17M11 42L21 37" fill="none" stroke="${c2}" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>`; }
       else if (x.m==='캔버스'||x.m==='린넨') { w=6;h=6;b=`<path d="M0 1.5H6M0 4.5H6" stroke="${c1}" stroke-width=".8" opacity=".25"/><path d="M1.5 0V6M4.5 0V6" stroke="${c2}" stroke-width=".8" opacity=".3"/>`; }
       else return null; return pat('t'+slot,w,h,b,tr); };
     // 셔츠 스트라이프, 목도리 무늬

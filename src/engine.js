@@ -71,7 +71,7 @@ const Engine = (() => {
       ma1:   T('항공 점퍼',2,[0,13],'st ame min','khaki black navy charcoal dbrown burgundy','나일론','ma1'),
       must:  T('무스탕',2.6,[-10,7],'ame min','brown dbrown black charcoal','스웨이드 가죽','must'),
       blou:  T('블루종',3,[2,15],'min biz','charcoal black navy khaki dbrown beige grey','울 면 나일론','blou',1.2),
-      field: T('야상',2,[2,15],'ame st','khaki beige black dbrown navy','면 나일론','field'),
+      field: T('야상',2,[2,15],'ame st','khaki beige black dbrown navy camel','면 나일론','field'),
       suede: T('스웨이드 자켓',3.2,[8,18],'ame min biz','dbrown brown camel khaki','스웨이드','blou'),
       lea:   T('레더 자켓',2.6,[4,16],'st min','black dbrown charcoal burgundy','가죽','blou',.8),
       blazer:T('블레이저',4.6,[7,20],'biz min','navy charcoal grey dbrown khaki beige black','울 트위드 코듀로이','blazer',1.2),
@@ -97,7 +97,7 @@ const Engine = (() => {
       lshirt:T('린넨 셔츠',3,[18,33],'min ame biz','white sky cream beige navy khaki lilac sage black','린넨','shirt',.8),
       dshirt:T('데님 셔츠',2.6,[3,22],'ame','mdenim ldenim ddenim black charcoal grey','데님|워싱 데님|강한 워싱 데님','shirt',.8),
       flan:  T('플란넬 셔츠',2.4,[0,18],'ame','khaki navy burgundy grey dbrown green charcoal','플란넬','shirt',.7),
-      sweat: T('맨투맨',1.8,[-10,20],'st ame min','grey lgrey charcoal black cream navy khaki burgundy green dbrown oat','면','sweat'),
+      sweat: T('맨투맨',1.8,[-10,20],'st ame min','grey lgrey charcoal black cream navy khaki burgundy green dbrown oat','면 나일론','sweat'),
       halfs: T('하프집 맨투맨',1.8,[-8,18],'st ame min','grey navy charcoal black cream green dbrown','면','halfs',.5),
       rugby: T('럭비 셔츠',2.1,[5,21],'ame st','navy green burgundy black dbrown','면','rugby',.4),
       hood:  T('후디',1.4,[-10,19],'st','grey lgrey charcoal black cream navy khaki dbrown green burgundy','면','hood'),
@@ -107,13 +107,13 @@ const Engine = (() => {
       breton:T('스트라이프 티셔츠',2.2,[11,25],'min ame','white cream navy black grey','면','breton',.5),
       tank:  T('민소매',1.2,[27,45],'st','white black grey khaki navy','면','tank',.2),
       tee:   T('반팔 티셔츠',1.6,[21,45],'st ame min','white black grey cream navy khaki charcoal sky','면','tee',1.3),
-      pique: T('피케 셔츠',3,[21,45],'min biz','navy white black cream khaki sky pink lilac sage butter','면','poloS'),
+      pique: T('피케 셔츠',3,[21,45],'min biz','navy white black cream khaki sky pink lilac sage butter grey','면','poloS'),
       sshirt:T('반팔 셔츠',3,[22,45],'min biz ame','white sky cream bstripe lilac butter sage pink navy khaki black','린넨 면','shirtS'),
     },
     bottom: {
       slacks:T('울 슬랙스',4.5,[-30,20],'min biz','charcoal grey black navy beige cream dbrown khaki lgrey','울 플란넬','slacks',1.4),
       band:  T('밴딩 슬랙스',3.2,[3,27],'min st biz','black charcoal grey navy beige khaki dbrown','폴리에스터 울','band',.8),
-      chino: T('치노 팬츠',3.2,[2,28],'min biz ame','beige khaki navy cream dbrown black charcoal grey oat','면','chino',1.2),
+      chino: T('치노 팬츠',3.2,[2,28],'min biz ame','beige khaki navy cream dbrown black charcoal grey oat brown','면','chino',1.2),
       denim: T('데님 팬츠',2.2,[-10,25],'min ame st','ldenim mdenim ddenim black charcoal grey cream white','데님|워싱 데님|강한 워싱 데님|찢어진 데님','denim',1.4),
       cord:  T('코듀로이 팬츠',3,[-30,14],'ame min biz','dbrown brown beige khaki navy cream charcoal black burgundy','코듀로이','cord',.9),
       fatig: T('퍼티그 팬츠',2,[-2,26],'ame st','khaki black beige navy charcoal','면','fatig',.9),
@@ -129,7 +129,7 @@ const Engine = (() => {
       dshort:T('데님 반바지',1.5,[25,45],'st ame','mdenim ldenim ddenim black charcoal grey','데님|워싱 데님|강한 워싱 데님|찢어진 데님','shorts',.6),
     },
     shoes: {
-      sneak: T('레더 스니커즈',2.4,[-5,45],'min st biz','white black cream grey','가죽','sneak',1.1),
+      sneak: T('레더 스니커즈',2.4,[-5,45],'min st biz','white black cream grey brown','가죽','sneak',1.1),
       retro: T('레트로 스니커즈',1.8,[-5,45],'st min ame','black white grey navy dbrown burgundy cream green khaki','스웨이드 나일론','retro',1.2),
       canvas:T('캔버스화',1.6,[8,45],'st ame','black white cream navy khaki','캔버스','canvas',.8),
       gat:   T('독일군 스니커즈',2.4,[-2,45],'min ame biz','white cream grey black beige','가죽 스웨이드','gat',.9),
@@ -248,6 +248,9 @@ const Engine = (() => {
     skin:{t:'Eye color is more important than skin color for clothing color aesthetics', by:'Perrett 외, St Andrews, 2023', u:'https://research-portal.st-andrews.ac.uk/en/publications/eye-color-is-more-important-than-skin-color-for-clothing-color-ae/', k:'abs', use:'옷 색 선택에서 피부색의 영향은 작음. 그래서 피부 톤 배점은 3점만 부여'},
     temp:{t:'기온별 옷차림 (MTN 뉴스)', by:'머니투데이방송, 2020', u:'https://news.mtn.co.kr/news-detail/2020092108575288112', k:'abs', use:'4도 이하 패딩과 두꺼운 코트, 5~8도 코트와 히트텍, 9~11도 자켓과 야상, 23도부터 반팔'},
     jean:{t:'Which Color Jeans Go With Everything?', by:'Real Men Real Style, 2026', u:'https://www.realmenrealstyle.com/match-jeans/', k:'media', use:'일부러 물을 뺀 청바지는 훨씬 캐주얼하고, 찢어진 스타일은 피하라는 안내. 데님 워싱의 격식에 반영'},
+    pin: {t:'핀터레스트 남자 코디 핀 118개', by:'Pinterest', k:'pin', use:'서로 다른 핀 2개 이상에서 겹친 색 쌍과, 색이 부위별로 적힌 착장. 핀의 제목과 검색 요약으로 확인. 근거 비중은 매체 원문의 절반'},
+    pn26:{t:'The intentional man: 2026 Men\u2019s Trend Report', by:'Pinterest Newsroom, 2026', u:'https://newsroom.pinterest.com/en-gb/news/men-trend-report-2026/', k:'media', use:'리포트에 실린 사진의 착장. 카키 니트 조끼와 크림 셔츠, 캐멀 자켓과 크림, 다크브라운 가죽 자켓과 블랙 터틀넥'},
+    pn25:{t:'Pinterest Men\u2019s Trend Report', by:'Pinterest Newsroom, 2025', u:'https://newsroom.pinterest.com/news/the-pinterest-mens-trend-report', k:'media', use:'리포트에 실린 사진의 착장. 러스트 상의와 블랙 바지, 그린 후디와 버터옐로 볼캡'},
     unde:{t:'Should Your Undershirt Show?', by:'Real Men Real Style, 2026', u:'https://www.realmenrealstyle.com/should-undershirt-show/', k:'media', use:'흰 셔츠 안에는 피부색에 가까운 이너가 1순위, 회색이 2순위'},
   };
 
@@ -281,6 +284,29 @@ ggbl: lilac+navy pink+navy`;
   const addEv = (a,b,s,w) => { const e = EV[key(a,b)] ||= {w:0,s:[]}; if (!e.s.includes(s)) e.s.push(s); e.w += w; };
   PAIR_TXT.trim().split('\n').forEach(l => { const [s,r] = l.split(': '); r.split(' ').forEach(p => { const [a,b]=p.split('+'); if(!COLORS[a]||!COLORS[b]) throw Error(p); addEv(a,b,s,1); }); });
 
+  // 핀터레스트: 서로 다른 핀 2개 이상에서 확인한 색 쌍과 대표 핀 번호. 근거 비중은 매체 원문의 절반
+  const PIN_W = .5, PIN = {}, pinUrl = id => 'https://www.pinterest.com/pin/'+id+'/';
+  const PIN_TXT = `
+navy+white=843580573994323059 grey+navy=843580573994323059 grey+white=843580573994323059 brown+grey=843580573994323059
+charcoal+navy=843580573994553984 beige+sky=595319644498029365 beige+navy=595319644498029365 navy+sky=595319644498029365
+brown+navy=595319644498029365 brown+dbrown=830914200006127667 black+navy=167970261086061166 burgundy+navy=167970261086061166
+black+brown=485403666108858365 mdenim+navy=34551122137860712 mdenim+white=34551122137860712 ddenim+navy=404901822730851114
+ddenim+white=404901822730851114 burgundy+ddenim=404901822730851114 dbrown+ddenim=474496510713013408 khaki+navy=828240187757287937
+khaki+white=828240187757287937 brown+khaki=10203536650683142 camel+khaki=10203536650683142 brown+cream=325736985573018891
+beige+brown=828521662745485417 beige+dbrown=608971180833080142 ldenim+white=127226758217861333 burgundy+grey=303570831157361239
+beige+grey=28217935149576815 beige+white=28217935149576815 charcoal+grey=735846026622855158 black+khaki=392728030013329260
+dbrown+khaki=392728030013329260 charcoal+khaki=52424783159380355 black+grey=390405861432132743 cream+navy=122793527344789406
+black+charcoal=787285578658243349 black+white=351140102220802039 ddenim+grey=390405861422987981 black+camel=671599363178716220
+grey+khaki=323062973249696647 khaki+mdenim=77053843609072597 brown+white=10766486603545658 brown+ddenim=10766486603545658
+cream+white=240661173833226868 cream+dbrown=622693086022048741 black+cream=1003739835735889855 beige+black=390405861425585861
+beige+camel=843580573995857835`;
+  PIN_TXT.trim().split(/\s+/).forEach(l => { const [p,id]=l.split('='), [a,b]=p.split('+'); if(!COLORS[a]||!COLORS[b]) throw Error(l); PIN[key(a,b)]=id; addEv(a,b,'pin',PIN_W); });
+  // 핀터레스트 공식 리포트 사진에서 확인한 색 쌍
+  const REPORT_TXT = `
+pn26: dbrown+black khaki+cream cream+dbrown khaki+dbrown camel+cream camel+dbrown sage+ddenim
+pn25: rust+black black+beige green+butter green+beige khaki+white`;
+  REPORT_TXT.trim().split('\n').forEach(l => { const [s,r]=l.split(': '); r.split(' ').forEach(p => { const [a,b]=p.split('+'); addEv(a,b,s,PIN_W); }); });
+
   // ---------- 레퍼런스 착장 (원문에 부위가 명시된 것만) ----------
   const g = (t,c,m) => ({t,c,m});
   const LOOKS = [
@@ -310,7 +336,33 @@ ggbl: lilac+navy pink+navy`;
     m('M14','gqpk','더스티핑크 셔츠, 네이비 슬랙스',{top:'ox/pink',bottom:'slacks/navy'}),
     m('M15','gqpk','더스티핑크 셔츠, 연청 데님',{top:'ox/pink',bottom:'denim/ldenim'}),
   ];
-  const REFS = [...LOOKS.map(l => ({...l,s:'look'})), ...MEDIA];
+  // 핀터레스트 착장: 상의, 하의, 신발 색이 모두 적힌 핀에서 계절과 스타일이 겹치지 않게 고름
+  const pn = (id,pid,n,o) => ({...m(id,'pin',n,o),u:pinUrl(pid)});
+  const PINS = [
+    pn('P1','843580573994553984','네이비 블레이저, 흰 셔츠, 차콜 바지, 브라운 로퍼',{outer:'blazer/navy',top:'dress/white',bottom:'slacks/charcoal',shoes:'loafer/brown'}),
+    pn('P2','830914200006127667','네이비 블레이저, 스카이블루 셔츠, 브라운 치노, 다크브라운 로퍼',{outer:'blazer/navy',top:'ox/sky',bottom:'chino/brown',shoes:'loafer/dbrown'}),
+    pn('P3','34551122137860712','네이비 블레이저, 흰 헨리넥, 중청, 버건디 태슬 로퍼',{outer:'blazer/navy',top:'henley/white',bottom:'denim/mdenim',shoes:'tassel/burgundy'}),
+    pn('P4','608971180833080142','연청 셔츠, 베이지 치노, 다크브라운 로퍼와 벨트',{top:'dshirt/ldenim',bottom:'chino/beige',shoes:'loafer/dbrown',belt:'lea/dbrown'}),
+    pn('P5','127226758217861333','스카이블루 셔츠, 연청, 흰 스니커즈',{top:'ox/sky',bottom:'denim/ldenim',shoes:'sneak/white'}),
+    pn('P6','285345326387820435','네이비 하프집업, 차콜 바지, 다크브라운 로퍼',{top:'half/navy',bottom:'slacks/charcoal',shoes:'loafer/dbrown'}),
+    pn('P7','374009944031922122','차콜 니트, 네이비 치노, 다크브라운 구두',{top:'knit/charcoal',bottom:'chino/navy',shoes:'oxf/dbrown'}),
+    pn('P8','392728030013329260','블랙 니트, 카키 치노, 다크브라운 처카',{top:'knit/black',bottom:'chino/khaki',shoes:'chukka/dbrown'}),
+    pn('P9','476255729325110312','블랙 피코트, 그레이 터틀넥, 블랙 바지, 블랙 첼시부츠',{outer:'pea/black',top:'turtle/grey',bottom:'slacks/black',shoes:'chel/black'}),
+    pn('P10','363525001150539995','네이비 피코트, 흰 바탕 줄무늬 티, 브라운 치노, 다크브라운 부츠',{outer:'pea/navy',top:'breton/white',bottom:'chino/brown',shoes:'chel/dbrown'}),
+    pn('P11','417708934165663122','네이비 필드 자켓, 데님 셔츠, 베이지 치노, 흰 스니커즈',{outer:'field/navy',top:'dshirt/mdenim',bottom:'chino/beige',shoes:'sneak/white'}),
+    pn('P12','351140102220802039','카키 야상, 흰 티셔츠, 흑청, 블랙 첼시부츠',{outer:'field/khaki',top:'tee/white',bottom:'denim/black',shoes:'chel/black'}),
+    pn('P13','240661173833226868','브라운 셔츠 자켓, 흰 티셔츠, 크림 바지, 흰 스니커즈',{outer:'chore/brown',top:'tee/white',bottom:'chino/cream',shoes:'sneak/white'}),
+    pn('P14','390405861425585861','블랙 라이더 자켓, 그레이 터틀넥, 베이지 치노, 흰 하이탑',{outer:'lea/black',top:'turtle/grey',bottom:'chino/beige',shoes:'high/white'}),
+    pn('P15','431712314264807516','네이비 니트, 진청, 브라운 스웨이드 처카',{top:'knit/navy',bottom:'denim/ddenim',shoes:'chukka/brown'}),
+    pn('P16','924786104711578682','흰 폴로 셔츠, 카키 바지, 브라운 스니커즈',{top:'pique/white',bottom:'chino/khaki',shoes:'sneak/brown'}),
+    pn('P17','585819864076672868','네이비 폴로 셔츠, 베이지 바지, 흰 스니커즈',{top:'pique/navy',bottom:'slacks/beige',shoes:'sneak/white'}),
+    pn('P18','646196246540171562','그레이 폴로 셔츠, 네이비 반바지, 흰 캔버스화',{top:'pique/grey',bottom:'shorts/navy',shoes:'canvas/white'}),
+    pn('P19','1120270476051703102','흰 린넨 셔츠, 크림 반바지, 크림 스니커즈',{top:'lshirt/white',bottom:'shorts/cream',shoes:'sneak/cream'}),
+    m('P20','pn26','카키 니트 조끼, 크림 셔츠, 다크브라운 바지, 네이비 볼캡',{top:'kvest/khaki',bottom:'chino/dbrown',hat:'cap/navy'}),
+    m('P21','pn26','캐멀 자켓, 크림 셔츠와 바지, 다크브라운 가죽 가방',{outer:'field/camel',top:'ox/cream',bottom:'chino/cream',bag:'boston/dbrown'}),
+  ];
+  const PINF = {pin:.92,pn26:.92,pn25:.92}; // 매체 원문(.95)보다 조금 낮게 계산
+  const REFS = [...LOOKS.map(l => ({...l,s:'look'})), ...MEDIA, ...PINS];
   // 선호 LOOK의 색 쌍은 출처 2.2건으로 계산
   const flat = c => c==='mstripe'||c==='mcheck' ? null : c;
   LOOKS.forEach(l => { const ks = ['outer','top','bottom','shoes','bag','scarf']; ks.forEach((a,i) => ks.slice(i+1).forEach(b => { const x=l.o[a],y=l.o[b]; if(x&&y&&flat(x.c)&&flat(y.c)&&x.c!==y.c) addEv(x.c,y.c,'look',2.2); })); });
@@ -346,7 +398,7 @@ ggbl: lilac+navy pink+navy`;
   const PW = {outer_bottom:.26,outer_top:.2,top_bottom:.18,bottom_shoes:.17,outer_scarf:.08,top_scarf:.05,outer_hat:.03,top_hat:.02,bag_bottom:.03};
   const PWK = Object.entries(PW).map(([k,w]) => [...k.split('_'),w]);
   const simTo = (o,r) => { let s=0,w=0; for (const [k,x] of [['outer',.3],['top',.22],['bottom',.32],['shoes',.16]]) { const a=o[k],b=r.o[k]; if (!b) { if (a&&k==='outer') w+=x*.6; continue; } w+=x; if (a) s+=x*Math.exp(-dE(a.c,b.c)/20); } return s/w; };
-  const nearest = (o,skip) => { let best=null; for (const r of REFS) { if (r.id===skip) continue; const s=simTo(o,r)*(r.s==='look'?1:.95); if (!best||s>best.s) best={r,s}; } return best; };
+  const nearest = (o,skip) => { let best=null; for (const r of REFS) { if (r.id===skip) continue; const s=simTo(o,r)*(r.s==='look'?1:PINF[r.s]||.95); if (!best||s>best.s) best={r,s}; } return best; };
   const midIndex = o => { const A=area(o), ks=Object.keys(A).filter(k=>o[k]); let s=0,w=0; for (let i=0;i<ks.length;i++) for (let j=i+1;j<ks.length;j++) { const x=A[ks[i]]*A[ks[j]]; w+=x; s+=x*pair(o[ks[i]].c,o[ks[j]].c).sim; } return w?s/w:0; };
   const cal = (() => { const v=REFS.map(r=>midIndex(r.o)), mu=v.reduce((a,b)=>a+b)/v.length, sd=Math.sqrt(v.reduce((a,b)=>a+(b-mu)**2,0)/v.length); return {mu,sd}; })();
   const BLK=['black','charcoal','navy'], BRN=['dbrown','brown','camel','burgundy'];
@@ -354,6 +406,8 @@ ggbl: lilac+navy pink+navy`;
   const COOL={white:1,black:1,charcoal:1,grey:1,lgrey:1,navy:1,sky:1,blue:1,pink:.9,plum:1,burgundy:.8,bstripe:1,mstripe:1,mcheck:1,green:.6,cream:.5,dbrown:.4,khaki:.3,oat:.4,beige:.2,camel:.1,brown:.2,rust:.1,mustard:.1,lilac:1,sage:.5,butter:.3};
   // 워싱: 이름, 격식에서 빼는 값, 추천에 나오는 비중. 색은 전체 밝기로 따로 고른다
   const WASH={'데님':{n:'워싱 없음',f:0,w:1},'워싱 데님':{n:'은은한 워싱',f:.1,w:.6},'강한 워싱 데님':{n:'강한 워싱',f:.5,w:.12},'찢어진 데님':{n:'찢어짐',f:.9,w:.06}};
+  // 한 종류 안에서 드문 소재의 비중
+  const MW={sweat:{'나일론':.35}}, mw=(t,q)=>WASH[q]?.w??MW[t]?.[q]??1;
   const isDenim=(k,t)=>!!TYPES[k]?.[t]?.m.includes('데님'), fOf=(k,x)=>TYPES[k][x.t].f-(WASH[x.m]?.f||0), cloth1=x=>WASH[x.m]?'데님':x.m;
   // 크림, 화이트 데님은 워싱을 나누지 않는다
   const mats=(k,t,c)=>isDenim(k,t)&&['cream','white'].includes(c)?['데님']:TYPES[k][t].m;
@@ -411,7 +465,7 @@ ggbl: lilac+navy pink+navy`;
     const build = lv => { const L=[]; for (const [t,d] of Object.entries(TYPES[slot])) {
       if (lk.t ? lk.t!==t : (lv<3&&!inRange(d,cx.temp)) || (lv<2&&cx.style!=='all'&&!d.s.includes(cx.style)&&slot!=='belt'&&slot!=='inner') || (lv<2&&cx.occ==='work'&&d.grp==='반바지') || (lv<1&&core&&Math.abs(d.f-OCC[cx.occ].f)>2.2)) continue;
       let tw=d.w*Math.exp(-(((d.f-OCC[cx.occ].f)/1.25)**2)/2); if (['inner','scarf','hat','belt'].includes(slot)) tw=d.w;
-      for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { const M=lk.m?d.m.filter(q=>q===lk.m):mats(slot,t,c).filter(q=>lv>1||cx.occ!=='work'||!WASH[q]||WASH[q].f<.3), ws=M.reduce((s,q)=>s+(WASH[q]?.w??1),0); for (const mm of M) L.push({c,t,m:mm,w:tw*COLORS[c].p*(WASH[mm]?.w??1)/(lk.m&&!WASH[mm]?d.m.length:ws)}); } } return L; };
+      for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { const M=lk.m?d.m.filter(q=>q===lk.m):mats(slot,t,c).filter(q=>lv>1||cx.occ!=='work'||!WASH[q]||WASH[q].f<.3), ws=M.reduce((s,q)=>s+mw(t,q),0); for (const mm of M) L.push({c,t,m:mm,w:tw*COLORS[c].p*mw(t,mm)/(lk.m&&!WASH[mm]?d.m.length:ws)}); } } return L; };
     let L=[]; for (let lv=0;lv<3&&!L.length;lv++) L=build(lv); if (!L.length) L=build(3).sort((a,b)=>tempOff(TYPES[slot][a.t],cx.temp)-tempOff(TYPES[slot][b.t],cx.temp)); if (!L.length&&lk.m) return candidates(slot,cx,{...lk,m:undefined},closet);
     return L;
   }
@@ -482,6 +536,6 @@ ggbl: lilac+navy pink+navy`;
   }
   const title = o => { const ak=o.outer?'outer':'top', a=o[ak], b=o.bottom, A=cname(a.c,ak,a.t); return a.c===b.c&&o.outer ? [A,cname(o.top.c,'top',o.top.t)] : [A,cname(b.c,'bottom',b.t)]; };
 
-  return {WASH,isDenim,mats,cname,wish,GOOD,SHEER,COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
+  return {WASH,isDenim,mats,cname,wish,GOOD,SHEER,COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,PINS,PIN,pinUrl,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
 })();
 if (typeof module!=='undefined') module.exports=Engine;

@@ -100,6 +100,7 @@ const act={
   here(){locate();}, wxre(){loadWx(true);}, auto(){cfg.auto=1;cfg.wd='';drawCond();save();loadWx();},
   scope(d){cfg.scope=d.v;roll();},
   look(d){const l=E.LOOKS.find(q=>q.id===d.v);lock={};setFit(JSON.parse(JSON.stringify(l.o)));drawToday();save();top0();toast(`${l.n}을 펼쳤습니다. 바꾸지 않을 항목을 핀으로 고정하세요.`);},
+  pinfit(d){const p=E.PINS.find(q=>q.id===d.v);if(!p)return;const lk=JSON.parse(JSON.stringify(p.o));hist.push({lock,outfit});setFit({...make(lk,seed(today,n)),...lk});lock={};drawToday();save();top0();toast('핀터레스트 조합을 펼쳤습니다. 적히지 않은 부위는 기온에 맞춰 채웠습니다.');},
   day(d){const w=week[+d.v];if(!w)return;setFit(w.o);drawToday();save();top0();},
   wish(d){const x=wishL[+d.v];if(!x)return;const lk={[x.slot]:{c:x.c,t:x.t,m:x.m}},old=cfg.scope;if(x.slot==='outer')cfg.outer='auto';cfg.scope='closet';const o=make(lk,seed(today,n));cfg.scope=old;setFit(o);lock=lk;drawToday();save();top0();toast(`${name(x.slot,x)}: 내 옷과 맞춰 펼쳤습니다.`);},
   got(d){const x=wishL[+d.v];if(!x)return;const ids=addItems([{slot:x.slot,t:x.t,c:x.c,m:x.m}]);drawWish();if(ids)toast(`${name(x.slot,x)}: 옷장에 넣었습니다.`,()=>{closet=closet.filter(i=>!ids.includes(i.id));ids.forEach(i=>put('closet',i,null));drawWish();});},
@@ -193,9 +194,9 @@ function drawWhy(){
   const s=sc(), P=s.P, wt=Object.keys(P).reduce((a,k)=>a+E.W[k],0);
   const lines=[['outer','bottom'],['outer','top'],['top','bottom'],['bottom','shoes'],['scarf','outer'],['scarf','top']].filter(([a,b])=>outfit[a]&&outfit[b]).slice(0,5);
   const nr=s.nr, ref=nr.r.s==='look'?nr.r.n:nr.r.n;
-  paint($('why'),`<div><p class="score num">${Math.round(s.v)}</p><p style="margin-top:12px">가장 가까운 레퍼런스는 ${nr.r.s==='look'?`<b>선호 ${esc(ref)}</b>`:`<b>${esc(ref)}</b> (<a href="${SRC[nr.r.s].u}" target="_blank" rel="noopener">${pub(nr.r.s)}</a>)`}입니다. 색 배치가 ${Math.round(nr.s*100)}% 비슷합니다.</p>
+  paint($('why'),`<div><p class="score num">${Math.round(s.v)}</p><p style="margin-top:12px">가장 가까운 레퍼런스는 ${nr.r.s==='look'?`<b>선호 ${esc(ref)}</b>`:`<b>${esc(ref)}</b> (<a href="${nr.r.u||SRC[nr.r.s].u}" target="_blank" rel="noopener">${pub(nr.r.s)}</a>)`}입니다. 색 배치가 ${Math.round(nr.s*100)}% 비슷합니다.</p>
   <ul class="bars num" style="margin-top:24px">${Object.keys(P).map(k=>`<li><span>${E.WN[k]}</span><span class="t"><i style="width:${(P[k]*100).toFixed(1)}%"></i></span><span>${(P[k]*E.W[k]*100/wt).toFixed(1)} / ${(E.W[k]*100/wt).toFixed(1)}</span></li>`).join('')}</ul></div>
-  <div><h3 style="margin-bottom:10px">색 쌍마다 확인한 근거</h3><ul class="pairs">${lines.map(([a,b])=>{const A=outfit[a].c,B=outfit[b].c,p=E.pair(A,B);return `<li><span class="duo"><i style="${fill(A)}"></i><i style="${fill(B)}"></i></span><p><b>${SLOTS[a]}와 ${SLOTS[b]}</b>, ${cn(A,a,outfit[a].t)} & ${cn(B,b,outfit[b].t)}<br><span class="soft">${A===B?'같은 색입니다. 소재나 질감 차이로 구분합니다.':p.e?p.e.s.slice(0,4).map(s=>s==='look'?'선호 LOOK':`<a href="${SRC[s].u}" target="_blank" rel="noopener">${pub(s)}: ${esc(SRC[s].t)}</a>`).join(', ')+(p.e.s.length>4?` 외 ${p.e.s.length-4}건`:''):'직접 근거로 삼은 출처가 없습니다. 색채 규칙 점수만 반영했습니다.'}</span></p></li>`;}).join('')}</ul></div>`);
+  <div><h3 style="margin-bottom:10px">색 쌍마다 확인한 근거</h3><ul class="pairs">${lines.map(([a,b])=>{const A=outfit[a].c,B=outfit[b].c,p=E.pair(A,B);return `<li><span class="duo"><i style="${fill(A)}"></i><i style="${fill(B)}"></i></span><p><b>${SLOTS[a]}와 ${SLOTS[b]}</b>, ${cn(A,a,outfit[a].t)} & ${cn(B,b,outfit[b].t)}<br><span class="soft">${A===B?'같은 색입니다. 소재나 질감 차이로 구분합니다.':p.e?p.e.s.slice(0,4).map(s=>s==='look'?'선호 LOOK':`<a href="${s==='pin'?E.pinUrl(E.PIN[E.key(A,B)]):SRC[s].u}" target="_blank" rel="noopener">${s==='pin'?'Pinterest: 같은 색 쌍의 핀':pub(s)+': '+esc(SRC[s].t)}</a>`).join(', ')+(p.e.s.length>4?` 외 ${p.e.s.length-4}건`:''):'직접 근거로 삼은 출처가 없습니다. 색채 규칙 점수만 반영했습니다.'}</span></p></li>`;}).join('')}</ul></div>`);
 }
 const card=(o,b,s,at)=>`<button class="card" ${at}>${Draw.svg(o,{lite:1})}<b>${esc(b)}</b><span>${esc(s)}</span></button>`;
 let wt, wrun=0;
@@ -215,7 +216,13 @@ function drawWish(){
     $('wish').innerHTML=wishL.map((x,j)=>`<li><button class="card" data-act="wish" data-v="${j}" data-k="ws${j}"><i class="shot">${Draw.svg({[x.slot]:x},{lite:1,box:Draw.box(x.slot,x.t)})}</i><b>${name(x.slot,x)}</b><span>${x.m}, ${line(x)}</span><span class="soft">${(m=>m.length?'어울리는 내 옷: '+m.join(', '):'')(['outer','top','bottom','shoes'].filter(k=>x.mates[k]&&closet.some(q=>q.slot===k&&q.t===x.mates[k].t&&q.c===x.mates[k].c)).slice(0,2).map(k=>name(k,x.mates[k])))}</span></button><button class="btn quiet" data-act="got" data-v="${j}" data-k="wg${j}">옷장에 넣기</button></li>`).join('')||'<li class="soft">지금 옷장에 더할 옷을 찾지 못했습니다.</li>';};
   setTimeout(step,60);
 }
-function drawToday(){drawLay();drawCond();drawRows();drawWearBtn();drawWhy();later();drawWish();}
+// 핀터레스트 조합: 지금 기온에 맞는 것부터
+let pinKey='';
+function drawPins(){const t=cfg.temp;if(pinKey===String(t))return;pinKey=String(t);
+  const off=p=>Object.entries(p.o).filter(([k])=>['outer','top','bottom','shoes'].includes(k)).reduce((s,[k,x])=>s+E.tempOff(TYPES[k][x.t],t),0)+(p.o.outer||t>16?0:4), L=E.PINS.map(p=>[off(p),p]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  $('pinlead').textContent=`남자 코디 핀과 공식 리포트에서 색이 부위별로 확인된 ${L.length}벌입니다. 체감온도 ${t}도에 맞는 것부터 놓았습니다. 누르면 위에 펼칩니다.`;
+  $('pins').innerHTML=L.map(p=>`<div>${card(p.o,p.n,'',`data-act="pinfit" data-v="${p.id}" data-k="pf${p.id}"`)}<a class="src1" href="${p.u||SRC[p.s].u}" target="_blank" rel="noopener">${p.u?'핀 보기':'리포트 보기'}</a></div>`).join('');$('pins').scrollLeft=0;}
+function drawToday(){drawLay();drawCond();drawRows();drawWearBtn();drawWhy();later();drawPins();drawWish();}
 const top0=()=>$('v-today').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 
 // 내 옷장
@@ -239,12 +246,12 @@ function drawCloset(){drawForm();const note=cloud==='on'?'계정에 저장합니
   paint($('clist'),(closet.length?SID.filter(k=>closet.some(i=>i.slot===k)).map(closetPart).join(''):`<div class="empty"><p>아직 넣은 옷이 없습니다. 자주 입는 상의 3벌, 하의 2벌, 신발 1켤레부터 넣어 보세요.</p></div>`)+`<div class="acts" style="margin-top:22px"><button class="btn" data-act="addfit" data-k="addfit">오늘 조합을 통째로 넣기</button></div><p class="small soft" style="margin-top:12px">${note}</p>`);}
 function drawLog(){paint($('llist'),wear.length?`<ul class="log">${wear.slice(0,60).map(w=>`<li><div class="floor">${Draw.svg(w.o,{lite:1})}</div><b style="display:block;margin-top:8px">${and(E.title(w.o))}</b><span class="small soft num">${nice(w.d)}, ${w.temp}도</span><br><button class="btn quiet" data-act="unwear" data-v="${w.d}" data-k="w${w.d}">기록 지우기</button></li>`).join('')}</ul>`:'<div class="empty" style="margin-top:22px"><p>아직 기록이 없습니다. 오늘 화면에서 ‘오늘 이걸로 입기’를 누르면 여기에 쌓입니다.</p><a class="btn on" style="text-decoration:none" href="#today">오늘 조합 보기</a></div>');}
 // 조합식
-const WD={ref:'부위별 색 쌍이 출처에 있는지, 레퍼런스 착장 22벌과 색 배치가 가까운지 봅니다. 피해야 할 쌍은 22%를 깎습니다.',hue:'색상이 비슷하고 채도가 낮을수록 높습니다. (Schloss, Palmer 2011)',light:'아우터, 상의, 하의의 밝기 차이를 봅니다. 색은 다른데 구분이 안 되는 쌍은 낮춥니다.',mid:'완전히 맞춘 조합과 제각각인 조합을 모두 낮춥니다. 정점은 레퍼런스 22벌의 평균입니다. (Gray 외 2014)',point:'강한 색은 한 가지만, 작은 면적에 쓸 때 가장 높습니다.',fit:'상황에 맞는 격식, 기온, 소재 차이를 봅니다.',leather:'신발, 가방, 벨트의 가죽 색이 같은 계열인지 봅니다.',skin:'얼굴에 가까운 상의와 목도리만 봅니다. ‘모름’이면 계산에서 뺍니다.'};
+const WD={ref:'부위별 색 쌍이 출처에 있는지, 레퍼런스 착장 43벌과 색 배치가 가까운지 봅니다. 피해야 할 쌍은 22%를 깎습니다.',hue:'색상이 비슷하고 채도가 낮을수록 높습니다. (Schloss, Palmer 2011)',light:'아우터, 상의, 하의의 밝기 차이를 봅니다. 색은 다른데 구분이 안 되는 쌍은 낮춥니다.',mid:'완전히 맞춘 조합과 제각각인 조합을 모두 낮춥니다. 정점은 레퍼런스 43벌의 평균입니다. (Gray 외 2014)',point:'강한 색은 한 가지만, 작은 면적에 쓸 때 가장 높습니다.',fit:'상황에 맞는 격식, 기온, 소재 차이를 봅니다.',leather:'신발, 가방, 벨트의 가죽 색이 같은 계열인지 봅니다.',skin:'얼굴에 가까운 상의와 목도리만 봅니다. ‘모름’이면 계산에서 뺍니다.'};
 function drawFormula(){
   $('weights').innerHTML=Object.entries(E.W).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li><span class="p num">${v}</span><b>${E.WN[k]}</b><span class="soft">${WD[k]}</span></li>`).join('');
-  $('facts').innerHTML=[[Object.keys(E.EV).length+'쌍','출처에서 확인한 색 쌍'],['22벌','부위까지 명시된 레퍼런스 착장. 선호 LOOK 7벌 포함'],['67','출처를 빼고 채점한 평균 백분위. 무작위면 50']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+  $('facts').innerHTML=[[Object.keys(E.EV).length+'쌍','출처에서 확인한 색 쌍'],['43벌','부위별 색을 확인한 레퍼런스 착장. 선호 LOOK 7벌, 매체 15벌, 핀터레스트 21벌'],['66','출처를 빼고 채점한 선호 LOOK과 매체 착장의 평균 백분위. 무작위면 50'],['42','같은 방법으로 채점한 핀터레스트 착장의 평균 백분위']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
   const L=Object.entries(SRC);$('nsrc').textContent=L.length;
-  $('srcs').innerHTML=L.map(([k,s])=>`<li><b>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</b><br><span class="small soft">${s.by?esc(s.by)+'. ':''}${s.k==='abs'?'요약 확인. ':s.k==='look'?'직접 보내 준 자료. ':'원문 확인. '}</span><br><span class="small">${esc(s.use)}</span></li>`).join('');
+  $('srcs').innerHTML=L.map(([k,s])=>`<li><b>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</b><br><span class="small soft">${s.by?esc(s.by)+'. ':''}${s.k==='abs'||s.k==='pin'?'요약 확인. ':s.k==='look'?'직접 보내 준 자료. ':'원문 확인. '}</span><br><span class="small">${esc(s.use)}</span></li>`).join('');
   drawPartner();
 }
 function drawPartner(){
