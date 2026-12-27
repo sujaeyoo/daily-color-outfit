@@ -79,7 +79,11 @@ details.more>div{display:grid;gap:14px;padding-top:6px}
 .fresh .sw{animation:pop .5s ease-out}@keyframes pop{0%{transform:scale(.72)}60%{transform:scale(1.08)}}
 .pinb{width:48px;height:48px;display:grid;place-items:center;border-radius:3px;color:var(--edge)}
 .pinb[aria-pressed=true]{color:var(--pin)}.pinb:hover{background:var(--paper2)}
-.edit{padding:14px 0 24px;display:grid;gap:18px}
+.edit{padding:14px 0 18px;display:grid;gap:22px}
+.rows>li.opened{background:var(--paper2);margin-inline:-12px;padding-inline:12px;border-radius:4px;border-bottom-color:transparent}
+.opened .edit{border-top:1px solid var(--edge)}.opened .tabs{border-color:var(--edge)}
+.opened .seg button:not([aria-pressed=true]),.opened .opt:not([aria-pressed=true]){background:var(--paper)}
+.shut{justify-self:stretch;justify-content:center;background:var(--paper)}
 .sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px 8px}
 .sws button{display:grid;gap:5px;font-size:13px;line-height:1.25;align-content:start}
 .sws i{display:block;height:46px;border-radius:2px;box-shadow:inset 0 0 0 1px light-dark(rgb(0 0 0/.18),rgb(255 255 255/.28))}
@@ -1129,7 +1133,7 @@ const act={
   next(){n++; const before=JSON.stringify(outfit); roll(); for(let i=0;i<4&&JSON.stringify(outfit)===before;i++){n++;hist.pop();roll();}},
   back(){const h=hist.pop();if(!h)return;lock=h.lock;fresh=new Set();outfit=h.outfit;setFit(outfit,false);drawToday();save();},
   clear(){const old=lock;lock={};if(cfg.outer!=='auto'||cfg.inner!=='auto'){cfg.outer='auto';cfg.inner='auto';}drawToday();save();toast('고정을 모두 풀었습니다.',()=>{lock=old;drawToday();save();});},
-  open(d){open=open===d.slot?null:d.slot;allc=false;grp={};drawRows();},
+  open(d){open=open===d.slot?null:d.slot;allc=false;grp={};drawRows();if(!open)$('r-'+d.slot).scrollIntoView({block:'nearest'});},
   pin(d){const k=d.slot,x=outfit[k];if(pinned(k)){delete lock[k];if(k==='outer'||k==='inner')cfg[k]='auto';}else if(x)lock[k]={c:x.c,t:x.t,m:x.m};else setUse(k,'off');drawRows();drawLay();drawCond();save();later();},
   use(d){setUse(d.slot,d.v);roll();},
   color(d){const k=d.slot,x=outfit[k],own=Object.values(TYPES[k]).some(t=>t.c.includes(d.v));lock[k]={...lock[k],c:d.v};delete lock[k].x;if(k==='outer'||k==='inner')if(cfg[k]==='off')cfg[k]='auto';
@@ -1214,16 +1218,19 @@ function typePick(k,cur,on,c,act,gk){
 function editor(k){
   const x=outfit[k],l=lock[k]||{},u=useOf(k); let h='';
   if(OPTIONAL.includes(k))h+=`<div><h3>${SLOTS[k]} 사용</h3><div class="seg">${[['auto','자동'],['on','넣기'],['off','빼기']].map(([v,t])=>`<button data-act="use" data-slot="${k}" data-v="${v}" data-k="u${v}" aria-pressed="${u===v&&!(v==='auto'&&(l.c||l.t))}">${t}</button>`).join('')}</div></div>`;
-  const mine=closet.filter(i=>i.slot===k); if(mine.length)h+=`<div><h3>내 옷장</h3><div class="seg">${mine.map(i=>`<button class="opt" data-act="mine" data-v="${esc(i.id)}" data-k="m${esc(i.id)}" aria-pressed="${!!x&&l.c===i.c&&l.t===i.t&&l.m===i.m}"><i class="sw" style="width:22px;height:22px;${fill(i.c)}"></i>${name(k,i)}</button>`).join('')}</div></div>`;
+  // 내 옷장만 쓸 때는 맨 앞, 아니면 색과 종류 다음에 둔다
+  const mine=closet.filter(i=>i.slot===k), box=!mine.length?'':`<div><h3>내 옷장에 있는 ${SLOTS[k]} <span class="small soft num">${mine.length}벌</span></h3><div class="seg">${mine.map(i=>`<button class="opt" data-act="mine" data-v="${esc(i.id)}" data-k="m${esc(i.id)}" aria-pressed="${!!x&&l.c===i.c&&l.t===i.t&&l.m===i.m}"><i class="sw" style="width:22px;height:22px;${fill(i.c)}"></i>${name(k,i)}</button>`).join('')}</div></div>`;
+  if(cfg.scope==='closet')h+=box;
   const cs=E.colorScores(k,outfit,cx(),closet).filter(c=>k!=='belt'||['black','dbrown','brown','camel','navy','burgundy','grey','beige','white'].includes(c.c)); let top=cs.slice(0,8); if(l.c&&!top.some(c=>c.c===l.c))top=[cs.find(c=>c.c===l.c),...top.slice(0,7)].filter(Boolean);
   h+=`<div><h3>색 <span class="small soft">숫자는 이 색으로 바꿨을 때의 점수</span></h3><div class="sws num">${(allc?cs:top).map(({c,v})=>`<button data-act="color" data-slot="${k}" data-v="${c}" data-k="c${c}" aria-pressed="${l.c===c}"><i style="${fill(c)}"></i><span>${cn(c,k,x?.t)}<br><b>${Math.round(v)}</b></span></button>`).join('')}</div>${cs.length>8?`<button class="btn quiet" style="padding-inline:0" data-act="allc" data-k="allc">${allc?'잘 맞는 색만 보기':`전체 ${cs.length}색 보기`}</button>`:''}</div>`;
   h+=`<div><h3>종류 <span class="small soft">${x&&!l.t?`지금 추천은 ${TYPES[k][x.t].n}`:''}</span></h3>${typePick(k,x?.t,l.t,x?.c,'type',k)}</div>`;
   if(x)h+=`<div><h3>${matHead(k,x.t)} <span class="small soft">${TYPES[k][x.t].n} 기준</span></h3><div class="seg">${E.mats(k,x.t,x.c).map(m=>`<button data-act="mat" data-slot="${k}" data-v="${m}" data-k="s${m}" aria-pressed="${l.m===m}">${matName(k,x.t,m)}</button>`).join('')}</div></div>`;
-  return `<div class="edit">${h}</div>`;
+  if(cfg.scope!=='closet')h+=box;
+  return `<div class="edit" role="group" aria-label="${SLOTS[k]} 고르기">${h}<button class="btn shut" data-act="open" data-slot="${k}" data-k="x${k}">${SLOTS[k]} 접기</button></div>`;
 }
 function drawRows(){
   paint($('rows'),SID.map(k=>{const x=outfit[k],p=pinned(k),t=pinText(k),no=cfg.scope==='closet'&&x&&!closet.some(i=>i.slot===k&&i.c===x.c&&i.t===x.t&&i.m===x.m);
-    return `<li class="${fresh.has(k)?'fresh':''}" id="r-${k}"><div class="row"><button class="pick" data-act="open" data-slot="${k}" data-k="o${k}" aria-expanded="${open===k}"><i class="sw ${x?'':'none'}" style="${x?fill(x.c):''}"></i><span class="k">${SLOTS[k]}</span><span class="v">${x?`<b>${name(k,x)}</b><span>${x.m}${no?', 옷장에 없음':''}${t?`, ${t}`:''}</span>`:`<b>없음</b>${t?`<span>${t}</span>`:''}`}</span></button><button class="pinb" data-act="pin" data-slot="${k}" data-k="p${k}" aria-pressed="${p}" aria-label="${SLOTS[k]} ${p?'고정 풀기':'고정'}" title="${p?'고정 풀기':'고정'}">${PINI(p)}</button></div>${open===k?editor(k):''}</li>`;}).join(''));
+    return `<li class="${fresh.has(k)?'fresh':''}${open===k?' opened':''}" id="r-${k}"><div class="row"><button class="pick" data-act="open" data-slot="${k}" data-k="o${k}" aria-expanded="${open===k}"><i class="sw ${x?'':'none'}" style="${x?fill(x.c):''}"></i><span class="k">${SLOTS[k]}</span><span class="v">${x?`<b>${name(k,x)}</b><span>${x.m}${no?', 옷장에 없음':''}${t?`, ${t}`:''}</span>`:`<b>없음</b>${t?`<span>${t}</span>`:''}`}</span></button><button class="pinb" data-act="pin" data-slot="${k}" data-k="p${k}" aria-pressed="${p}" aria-label="${SLOTS[k]} ${p?'고정 풀기':'고정'}" title="${p?'고정 풀기':'고정'}">${PINI(p)}</button></div>${open===k?editor(k):''}</li>`;}).join(''));
   $('backb').disabled=!hist.length; $('clearb').hidden=!SID.some(pinned); fresh=new Set();
 }
 function drawWearBtn(){const w=wear.find(w=>w.d===today),same=w&&outfit&&JSON.stringify(strip(w.o))===JSON.stringify(strip(outfit));$('wearb').textContent=same?'오늘 기록함':w?'오늘 기록 바꾸기':'오늘 이걸로 입기';$('wearb').disabled=!!same;}
