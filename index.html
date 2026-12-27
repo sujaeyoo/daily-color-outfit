@@ -111,7 +111,10 @@ details.more>div{display:grid;gap:14px;padding-top:6px}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 24px}
 .items li{display:grid;grid-template-columns:44px 1fr 48px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
 .items b{display:block;font-weight:600;line-height:1.3}.items span{font-size:14px;color:var(--soft)}
-.grp+.grp{margin-top:26px}.grp h3{padding-bottom:6px;border-bottom:1.5px solid var(--ink)}
+.items .pic{display:block;width:64px;height:64px;padding:4px;background:var(--floor);border-radius:2px}.items .pic svg{display:block;width:100%;height:100%}
+.items li:has(.pic){grid-template-columns:64px 1fr 48px}
+.sub h4{margin:0;padding:16px 0 4px;font-size:15px;font-weight:600}.sub h4 .soft,.grp h3 .soft{font-weight:400;font-size:14px}
+.grp+.grp{margin-top:40px}.grp h3{padding-bottom:6px;border-bottom:1.5px solid var(--ink)}
 form{display:grid;gap:16px;align-content:start}
 textarea{width:100%;padding:10px 12px;border:1.5px solid var(--edge);border-radius:3px;background:var(--paper);font-size:16px}
 .place{display:flex;gap:8px}.place select{flex:1;max-width:260px}.temp .btn{grid-column:1/-1;justify-self:start;padding-inline:0}
@@ -160,6 +163,7 @@ select{min-height:46px;width:100%;padding:8px 12px;border:1.5px solid var(--edge
 }
 @media(min-width:960px){
  .why{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px 60px}
+ .sub:has(h4){display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 16px;border-bottom:1px solid var(--line)}.sub:has(h4) .items li{border-bottom:0}.sub:has(h4) h4{padding-top:28px}
  .two{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:60px}
  .band{padding:72px 0}
 }
@@ -869,7 +873,9 @@ const Draw = (() => {
   const PIN = {outer:[196,214],top:[370,214],bottom:[300,660],shoes:[108,690],bag:[600,520],scarf:[334,250],hat:[628,88],belt:[96,540],inner:[622,800]};
   // 종류 고르기 화면에서 한 칸만 잘라 보여 줄 때의 범위
   const BOX = {outer:'110 60 520 670',top:'140 26 460 432',bottom:'212 384 316 512',shoes:'24 620 210 272',bag:'470 376 270 330',scarf:'280 50 200 300',hat:'536 46 184 156',belt:'44 500 104 120',inner:'530 740 184 150'};
-  return {svg,PIN,BOX,mix};
+  // 긴 아우터가 아니면 윗부분만 크게 보여 준다
+  const box = (k,t) => k==='outer' && !['balma','coat','trench','field'].includes(t) ? '110 60 520 470' : BOX[k];
+  return {svg,PIN,BOX,box,mix};
 })();
 </script>
 <script>
@@ -1038,7 +1044,7 @@ function drawCond(){
 function typePick(k,cur,on,c,act,gk){
   const G=GROUPS[k],T=TYPES[k],g=G?(G[grp[gk]]?grp[gk]:T[cur]?.grp||Object.keys(G)[0]):null,list=G?G[g]:Object.keys(T);
   const tabs=G?`<div class="tabs" role="group" aria-label="${SLOTS[k]} 하위 카테고리">${Object.entries(G).map(([n,a],i)=>`<button type="button" data-act="grp" data-slot="${gk}" data-v="${n}" data-k="g${gk}${i}" aria-pressed="${n===g}">${n} <span class="num">${a.length}</span></button>`).join('')}</div>`:'';
-  return tabs+`<div class="tiles">${list.map(t=>{const d=T[t],off=E.tempOff(d,cfg.temp)>1&&gk!=='form';return `<button type="button" data-act="${act}" data-slot="${k}" data-v="${t}" data-k="${gk==='form'?'ft':'t'}${t}" aria-pressed="${on===t}"><i>${Draw.svg({[k]:{t,c:c||d.c[0],m:d.m[0]}},{lite:1,box:Draw.BOX[k]})}</i><b>${d.n}</b>${off?`<span class="small soft">${cfg.temp<d.r[0]?'지금은 추움':'지금은 더움'}</span>`:''}</button>`;}).join('')}</div>`;
+  return tabs+`<div class="tiles">${list.map(t=>{const d=T[t],off=E.tempOff(d,cfg.temp)>1&&gk!=='form';return `<button type="button" data-act="${act}" data-slot="${k}" data-v="${t}" data-k="${gk==='form'?'ft':'t'}${t}" aria-pressed="${on===t}"><i>${Draw.svg({[k]:{t,c:c||d.c[0],m:d.m[0]}},{lite:1,box:Draw.box(k,t)})}</i><b>${d.n}</b>${off?`<span class="small soft">${cfg.temp<d.r[0]?'지금은 추움':'지금은 더움'}</span>`:''}</button>`;}).join('')}</div>`;
 }
 function editor(k){
   const x=outfit[k],l=lock[k]||{},u=useOf(k); let h='';
@@ -1081,8 +1087,15 @@ function drawForm(){const T=TYPES[form.slot];paint($('cform'),`<div class="field
 <div class="field"><span>소재</span><div class="seg">${T[form.t].m.map(m=>`<button type="button" data-act="fmat" data-v="${m}" data-k="fm${m}" aria-pressed="${form.m===m}">${m}</button>`).join('')}</div></div>
 <div class="field"><span>색</span><div class="sws">${formColors().map(c=>`<button type="button" data-act="fcolor" data-v="${c}" data-k="fc${c}" aria-pressed="${form.c===c}"><i style="${fill(c)}"></i>${COLORS[c].n}</button>`).join('')}</div></div>
 <button type="button" class="btn on" data-act="add" data-k="add">${COLORS[form.c].n} ${T[form.t].n} 넣기</button>`);}
+// 옷장 목록 한 칸: 하위 카테고리로 묶고, 그 안은 종류와 색 순서로 놓는다
+function closetPart(k){
+  const T=Object.keys(TYPES[k]),mine=closet.filter(i=>i.slot===k).sort((a,b)=>T.indexOf(a.t)-T.indexOf(b.t)||E.CID.indexOf(a.c)-E.CID.indexOf(b.c));
+  const row=i=>`<li><i class="pic">${Draw.svg({[k]:i},{lite:1,box:Draw.box(k,i.t)})}</i><div><b>${name(k,i)}</b><span>${i.m}</span></div><button class="pinb" data-act="del" data-v="${esc(i.id)}" data-k="d${esc(i.id)}" aria-label="${name(k,i)} 빼기" title="빼기"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16"/></svg></button></li>`;
+  const G=GROUPS[k]?Object.keys(GROUPS[k]).map(n=>[n,mine.filter(i=>TYPES[k][i.t].grp===n)]).filter(g=>g[1].length):[['',mine]];
+  return `<div class="grp"><h3>${SLOTS[k]} <span class="soft num">${mine.length}</span></h3>${G.map(([n,a])=>`<div class="sub">${n?`<h4>${n} <span class="soft num">${a.length}</span></h4>`:''}<ul class="items">${a.map(row).join('')}</ul></div>`).join('')}</div>`;
+}
 function drawCloset(){drawForm();const note=cloud==='on'?'계정에 저장합니다. 다른 기기에서도 보입니다.':cloud==='wait'?'저장소에 연결하고 있습니다. 지금 넣은 옷은 이 브라우저에 먼저 남습니다.':'이 브라우저에 저장합니다. 로그인은 필요 없습니다.';
-  paint($('clist'),(closet.length?SID.filter(k=>closet.some(i=>i.slot===k)).map(k=>`<div class="grp"><h3>${SLOTS[k]}</h3><ul class="items">${closet.filter(i=>i.slot===k).map(i=>`<li><i class="sw" style="${fill(i.c)}"></i><div><b>${name(k,i)}</b><span>${i.m}</span></div><button class="pinb" data-act="del" data-v="${esc(i.id)}" data-k="d${esc(i.id)}" aria-label="${name(k,i)} 빼기" title="빼기"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16"/></svg></button></li>`).join('')}</ul></div>`).join(''):`<div class="empty"><p>아직 넣은 옷이 없습니다. 자주 입는 상의 3벌, 하의 2벌, 신발 1켤레부터 넣어 보세요.</p></div>`)+`<div class="acts" style="margin-top:22px"><button class="btn" data-act="addfit" data-k="addfit">오늘 조합을 통째로 넣기</button></div><p class="small soft" style="margin-top:12px">${note}</p>`);}
+  paint($('clist'),(closet.length?SID.filter(k=>closet.some(i=>i.slot===k)).map(closetPart).join(''):`<div class="empty"><p>아직 넣은 옷이 없습니다. 자주 입는 상의 3벌, 하의 2벌, 신발 1켤레부터 넣어 보세요.</p></div>`)+`<div class="acts" style="margin-top:22px"><button class="btn" data-act="addfit" data-k="addfit">오늘 조합을 통째로 넣기</button></div><p class="small soft" style="margin-top:12px">${note}</p>`);}
 function drawLog(){paint($('llist'),wear.length?`<ul class="log">${wear.slice(0,60).map(w=>`<li><div class="floor">${Draw.svg(w.o,{lite:1})}</div><b style="display:block;margin-top:8px">${and(E.title(w.o))}</b><span class="small soft num">${nice(w.d)}, ${w.temp}도</span><br><button class="btn quiet" data-act="unwear" data-v="${w.d}" data-k="w${w.d}">기록 지우기</button></li>`).join('')}</ul>`:'<div class="empty" style="margin-top:22px"><p>아직 기록이 없습니다. 오늘 화면에서 ‘오늘 이걸로 입기’를 누르면 여기에 쌓입니다.</p><a class="btn on" style="text-decoration:none" href="#today">오늘 조합 보기</a></div>');}
 // 조합식
 const WD={ref:'부위별 색 쌍이 출처에 있는지, 레퍼런스 착장 22벌과 색 배치가 가까운지 봅니다. 피해야 할 쌍은 22%를 깎습니다.',hue:'색상이 비슷하고 채도가 낮을수록 높습니다. (Schloss, Palmer 2011)',light:'아우터, 상의, 하의의 밝기 차이를 봅니다. 색은 다른데 구분이 안 되는 쌍은 낮춥니다.',mid:'완전히 맞춘 조합과 제각각인 조합을 모두 낮춥니다. 정점은 레퍼런스 22벌의 평균입니다. (Gray 외 2014)',point:'강한 색은 한 가지만, 작은 면적에 쓸 때 가장 높습니다.',fit:'상황에 맞는 격식, 기온, 소재 차이를 봅니다.',leather:'신발, 가방, 벨트의 가죽 색이 같은 계열인지 봅니다.',skin:'얼굴에 가까운 상의와 목도리만 봅니다. ‘모름’이면 계산에서 뺍니다.'};

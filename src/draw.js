@@ -181,6 +181,8 @@ const Draw = (() => {
   const PIN = {outer:[196,214],top:[370,214],bottom:[300,660],shoes:[108,690],bag:[600,520],scarf:[334,250],hat:[628,88],belt:[96,540],inner:[622,800]};
   // 종류 고르기 화면에서 한 칸만 잘라 보여 줄 때의 범위
   const BOX = {outer:'110 60 520 670',top:'140 26 460 432',bottom:'212 384 316 512',shoes:'24 620 210 272',bag:'470 376 270 330',scarf:'280 50 200 300',hat:'536 46 184 156',belt:'44 500 104 120',inner:'530 740 184 150'};
-  return {svg,PIN,BOX,mix};
+  // 긴 아우터가 아니면 윗부분만 크게 보여 준다
+  const box = (k,t) => k==='outer' && !['balma','coat','trench','field'].includes(t) ? '110 60 520 470' : BOX[k];
+  return {svg,PIN,BOX,box,mix};
 })();
 if (typeof module!=='undefined') module.exports=Draw;
