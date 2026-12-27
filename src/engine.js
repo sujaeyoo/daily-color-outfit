@@ -108,6 +108,9 @@ const Engine = (() => {
       gat:   T('독일군 스니커즈',2.4,[-2,45],'min ame biz','white cream grey black beige','가죽 스웨이드','gat',.9),
       runner:T('러닝화',1.5,[-5,45],'st min','grey white black navy cream','메시 나일론','runner',.6),
       high:  T('하이탑 스니커즈',1.6,[-5,28],'st ame','black white cream navy','캔버스 가죽','high',.5),
+      nb:    T('클래식 러닝화',1.7,[-5,45],'min st ame','grey lgrey navy cream black white beige khaki green burgundy','스웨이드 메시','nb',1.1),
+      jordan:T('농구화 하이탑',1.4,[-5,28],'st','black white red navy blue grey green brown','가죽 스웨이드','jordan',.6),
+      court: T('농구화 로우',1.5,[-5,45],'st min','black white grey navy green red brown','가죽 스웨이드','court',.7),
       slip:  T('슬립온',2,[10,45],'min st','black white navy grey khaki','캔버스 스웨이드','slip',.4),
       derby: T('더비 슈즈',4,[-15,27],'min biz ame','black dbrown burgundy brown','가죽','derby',1.4),
       oxf:   T('옥스퍼드 슈즈',4.7,[-15,30],'biz min','black dbrown brown burgundy','가죽','oxf',.7),
@@ -120,6 +123,10 @@ const Engine = (() => {
       work:  T('워크 부츠',2,[-20,13],'ame st','brown black dbrown camel','가죽','work',.8),
       zip:   T('사이드집 부츠',3.4,[-15,14],'min st','black dbrown charcoal','가죽 스웨이드','zip',.5),
       hike:  T('하이킹 부츠',1.8,[-20,12],'ame st','brown black khaki dbrown grey','스웨이드 가죽','hike',.4),
+      wally: T('왈라비',2.4,[-3,24],'ame min st','camel dbrown black beige khaki','스웨이드 가죽','wally',.6),
+      ugg:   T('어그 부츠',1.3,[-20,9],'st min','camel dbrown black grey beige','스웨이드','ugg',.4),
+      uggs:  T('어그 슬리퍼',1.2,[-5,16],'st min','camel dbrown black grey beige navy','스웨이드','uggs',.4),
+      croc:  T('고무 클로그',1.1,[18,45],'st','black white khaki grey navy beige','고무','croc',.2),
       clog:  T('클로그',2.2,[8,30],'min ame','dbrown beige black brown khaki','스웨이드 가죽','clog',.6),
       mule:  T('뮬(블로퍼)',3.2,[16,45],'min biz','black dbrown brown','가죽 스웨이드','mule',.4),
       sandal:T('스트랩 샌들',1.8,[23,45],'min ame st','black dbrown brown khaki','가죽 나일론','sandal',.7),
@@ -150,9 +157,12 @@ const Engine = (() => {
     outer: {코트:'balma coat trench', 자켓:'blazer suede lea chore djack', 점퍼:'blou ma1 field wind', '패딩, 무스탕':'puffer must', 가디건:'cardi'},
     top:   {니트:'knit turtle half polo', 셔츠:'ox dshirt flan sshirt', 티셔츠:'henley pleat ltee tee pique', '맨투맨, 후디':'sweat hood'},
     bottom:{슬랙스:'slacks summer', 면바지:'chino cord fatig linen', 데님:'denim', '편한 바지':'track shorts'},
-    shoes: {스니커즈:'sneak gat retro runner canvas high slip', 구두:'derby oxf loafer tassel monk boat', 부츠:'chukka chel zip work hike', 샌들:'clog mule sandal slide'},
+    shoes: {스니커즈:'sneak nb runner retro gat court jordan canvas high slip', 구두:'derby oxf loafer tassel monk boat', 부츠:'chukka wally chel zip work hike ugg', '슬리퍼, 샌들':'uggs clog croc mule sandal slide'},
   };
   for (const [k,G] of Object.entries(GROUPS)) { for (const [n,s] of Object.entries(G)) { G[n]=s.split(' '); G[n].forEach(t => TYPES[k][t].grp=n); } for (const t in TYPES[k]) if (!TYPES[k][t].grp) throw Error('묶음 없음 '+t); }
+  // 고를 때 알아보기 쉽게 함께 보여 주는 대표 제품
+  const EX = {shoes:{sneak:'커먼 프로젝트, 스탠 스미스', nb:'뉴발란스 990, 574', runner:'나이키 페가수스', retro:'오니츠카 타이거', gat:'아디다스 BW 아미', court:'에어 포스 1, 덩크 로우', jordan:'에어 조던 1 하이', canvas:'컨버스 로우', high:'컨버스 하이', slip:'반스 슬립온', derby:'닥터마틴 1461', chukka:'클락스 데저트 부츠', wally:'클락스 왈라비', work:'레드윙', ugg:'어그 클래식', uggs:'어그 타스만', croc:'크록스', clog:'버켄스탁 보스턴', sandal:'테바', slide:'아디다스 아딜렛'}};
+  for (const k in EX) for (const t in EX[k]) TYPES[k][t].ex=EX[k][t];
   const SLOTS = {inner:'이너', outer:'아우터', top:'상의', bottom:'하의', shoes:'신발', bag:'가방', scarf:'목도리', hat:'모자', belt:'벨트'};
   const OPTIONAL = ['inner','outer','bag','scarf','hat','belt'];
   const SID = Object.keys(SLOTS);
@@ -318,7 +328,7 @@ ggbl: lilac+navy pink+navy`;
     const acc=new Set(), fam=new Set(); let aa=0; ks.forEach(k => { const c=COLORS[o[k].c]; if (c.fam!=='mono') fam.add(c.fam); if (c.acc) { acc.add(c.id); aa+=A[k]*clamp(c.C/40,.4,1.2); } });
     P.point = clamp((acc.size===0 ? .9 : acc.size===1 ? 1-clamp((aa-.1)*1.7,0,.7) : acc.size===2 ? .5-aa*.6 : .1) - Math.max(0,fam.size-3)*.35);
     // 6 가죽 색 통일
-    const lea=['shoes','bag','belt'].filter(k=>o[k]&&['가죽','스웨이드'].includes(o[k].m)&&!(k==='shoes'&&TYPES.shoes[o[k].t].grp==='스니커즈')).map(k=>BLK.includes(o[k].c)?'k':BRN.includes(o[k].c)?'b':'x');
+    const lea=['shoes','bag','belt'].filter(k=>o[k]&&['가죽','스웨이드'].includes(o[k].m)&&!(k==='shoes'&&(TYPES.shoes[o[k].t].grp==='스니커즈'||['ugg','uggs'].includes(o[k].t)))).map(k=>BLK.includes(o[k].c)?'k':BRN.includes(o[k].c)?'b':'x');
     P.leather = lea.length<2 ? .9 : new Set(lea).size===1 ? 1 : .5;
     // 7 피부 톤
     if (cx.skin==='warm'||cx.skin==='cool') { const M=cx.skin==='warm'?WARM:COOL, f=['top','scarf'].filter(k=>o[k]).map(k=>M[o[k].c]??.5); P.skin=f.reduce((a,b)=>a+b)/f.length; }
