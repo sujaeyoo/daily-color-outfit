@@ -1,6 +1,6 @@
 // 화면과 저장. 조합 계산은 engine.js, 그림은 draw.js
 {
-const E=Engine, {COLORS,TYPES,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC}=E, $=i=>document.getElementById(i);
+const E=Engine, {COLORS,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC}=E, $=i=>document.getElementById(i);
 const pad=n=>String(n).padStart(2,'0'), ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n));};
 const nice=s=>{const [y,m,d]=s.split('-').map(Number);return `${m}월 ${d}일 ${'일월화수목금토'[new Date(y,m-1,d).getDay()]}요일`;};
@@ -16,11 +16,13 @@ const WEB=!window.claude;
 let cfg={temp:MONTH[new Date().getMonth()],asked:0,auto:1,loc:'seoul',pos:null,wd:'',occ:[0,6].includes(new Date().getDay())?'week':'work',skin:'none',style:'all',outer:'auto',inner:'auto',scope:'all'};
 let lock={}, outfit=null, n=0, hist=[], shown=[], open=null, more=false, allc=false, fresh=new Set();
 let wx=null, wxs='wait', wxe='';
+let grp={};
 let closet=[], wear=[], form={slot:'top',t:'knit',c:'black',m:'울'}, pcol='khaki', week=[], touched=false;
 const cx=()=>({...cfg});
 
 // 저장된 값은 아는 항목만 통과시킨다
-const okItem=(slot,x)=>x&&TYPES[slot]?.[x.t]&&COLORS[x.c]&&TYPES[slot][x.t].m.includes(x.m)?{t:x.t,c:x.c,m:x.m,...(x.id?{id:String(x.id)}:{})}:null;
+const has=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
+const okItem=(slot,x)=>x&&has(TYPES,slot)&&has(TYPES[slot],x.t)&&has(COLORS,x.c)&&TYPES[slot][x.t].m.includes(x.m)?{t:x.t,c:x.c,m:x.m,...(x.id?{id:String(x.id)}:{})}:null;
 const okFit=o=>{const r={};for(const k of SID){const x=okItem(k,o?.[k]);if(x)r[k]=x;}return r.top&&r.bottom&&r.shoes?r:null;};
 const okCfg=c=>{const r={...cfg};if(!c)return r;if(c.temp>=-25&&c.temp<=42)r.temp=Math.round(c.temp);r.auto=c.auto===0?0:1;const q=c.pos;r.pos=q&&Math.abs(q.lat)<=90&&Math.abs(q.lon)<=180?{lat:+q.lat,lon:+q.lon}:null;r.loc=c.loc==='me'&&r.pos?'me':Weather.CITIES[c.loc]?c.loc:'seoul';r.wd=typeof c.wd==='string'?c.wd:'';if(OCC[c.occ])r.occ=c.occ;if(STYLE[c.style])r.style=c.style;if(['none','warm','cool'].includes(c.skin))r.skin=c.skin;for(const k of['outer','inner'])if(['auto','on','off'].includes(c[k]))r[k]=c[k];if(['all','closet'].includes(c.scope))r.scope=c.scope;r.asked=c.asked?1:0;return r;};
 const okLock=l=>{const r={};for(const k of SID){const v=l?.[k];if(!v)continue;const q={};if(COLORS[v.c])q.c=v.c;if(TYPES[k][v.t])q.t=v.t;if(q.t&&TYPES[k][q.t].m.includes(v.m))q.m=v.m;if(v.x===0||v.x===1)q.x=v.x;if(Object.keys(q).length)r[k]=q;}return r;};
@@ -85,7 +87,7 @@ const act={
   next(){n++; const before=JSON.stringify(outfit); roll(); for(let i=0;i<4&&JSON.stringify(outfit)===before;i++){n++;hist.pop();roll();}},
   back(){const h=hist.pop();if(!h)return;lock=h.lock;fresh=new Set();outfit=h.outfit;setFit(outfit,false);drawToday();save();},
   clear(){const old=lock;lock={};if(cfg.outer!=='auto'||cfg.inner!=='auto'){cfg.outer='auto';cfg.inner='auto';}drawToday();save();toast('고정을 모두 풀었습니다.',()=>{lock=old;drawToday();save();});},
-  open(d){open=open===d.slot?null:d.slot;allc=false;drawRows();},
+  open(d){open=open===d.slot?null:d.slot;allc=false;grp={};drawRows();},
   pin(d){const k=d.slot,x=outfit[k];if(pinned(k)){delete lock[k];if(k==='outer'||k==='inner')cfg[k]='auto';}else if(x)lock[k]={c:x.c,t:x.t,m:x.m};else setUse(k,'off');drawRows();drawLay();drawCond();save();later();},
   use(d){setUse(d.slot,d.v);roll();},
   color(d){const k=d.slot,x=outfit[k],own=Object.values(TYPES[k]).some(t=>t.c.includes(d.v));lock[k]={...lock[k],c:d.v};delete lock[k].x;if(k==='outer'||k==='inner')if(cfg[k]==='off')cfg[k]='auto';
@@ -102,17 +104,25 @@ const act={
   async wear(){const old=wear.find(w=>w.d===today),rec={o:outfit,temp:cfg.temp,at:Date.now()};wear=readWear(merge('wear',[...wear.filter(w=>w.d!==today).map(w=>({...w})),{id:today,...rec}]));drawWearBtn();if(await put('wear',today,JSON.parse(JSON.stringify(rec))))toast('오늘 입은 조합으로 기록했습니다.',()=>{if(old)act.rewear(old);else act.unwear({v:today});});},
   rewear(o){wear=[...wear.filter(w=>w.d!==o.d),o].sort((a,b)=>a.d<b.d?1:-1);put('wear',o.d,{o:o.o,temp:o.temp,at:Date.now()});drawWearBtn();if(view()==='log')drawLog();},
   unwear(d){const o=wear.find(w=>w.d===d.v);if(!o)return;wear=wear.filter(w=>w.d!==d.v);put('wear',d.v,null);drawWearBtn();if(view()==='log')drawLog();toast('기록을 지웠습니다.',()=>act.rewear(o));},
-  fslot(d){form.slot=d.v;fixForm();drawForm();}, fcolor(d){form.c=d.v;drawForm();}, fmat(d){form.m=d.v;drawForm();},
+  fslot(d){form.slot=d.v;delete grp.form;fixForm();ownColor();drawForm();}, fcolor(d){form.c=d.v;drawForm();}, fmat(d){form.m=d.v;drawForm();},
   add(){addItems([{...form}]);},
   addfit(){addItems(SID.filter(k=>outfit[k]).map(k=>({slot:k,t:outfit[k].t,c:outfit[k].c,m:outfit[k].m})));},
   del(d){const i=closet.find(q=>q.id===d.v);if(!i)return;closet=closet.filter(q=>q.id!==d.v);put('closet',d.v,null);drawCloset();toast('옷장에서 뺐습니다.',()=>{closet=[...closet,i].sort((a,b)=>a.at-b.at);put('closet',i.id,{slot:i.slot,t:i.t,c:i.c,m:i.m,at:i.at});drawCloset();});},
   pcol(d){pcol=d.v;drawPartner();},
+  grp(d){grp[d.slot]=d.v;if(d.slot==='form')drawForm();else drawRows();}, ftype(d){form.t=d.v;fixForm();ownColor();drawForm();},
+  async box(){if(!closet.length)return toast('옷장에 옷을 먼저 넣어 주세요.');const u=boxUrl(),i=$('boxurl');i.value=u;i.hidden=false;try{await navigator.clipboard.writeText(u);toast('옷장 링크를 복사했습니다. 다른 기기에서 한 번 여세요.');}catch{i.select();toast('아래 칸의 링크를 직접 복사해 주세요.');}},
   async copy(){const t=JSON.stringify({closet:closet.map(({slot,t,c,m,at})=>({slot,t,c,m,at})),wear:wear.map(({d,o,temp})=>({d,o,temp}))});try{await navigator.clipboard.writeText(t);toast('복사했습니다. 옮길 기기의 내 옷장 화면에 붙여 넣으세요.');}catch{$('move').value=t;$('move').select();toast('아래 칸의 글을 직접 복사해 주세요.');}},
   paste(){let j;try{j=JSON.parse($('move').value);}catch{return toast('복사한 글 전체를 붙여 넣어 주세요.');}
     const c=readCloset((Array.isArray(j?.closet)?j.closet:[]).map((x,i)=>({...x,id:'x'+i}))).map(({slot,t,c,m})=>({slot,t,c,m})),w=readWear((Array.isArray(j?.wear)?j.wear:[]).map(x=>({...x,id:x?.d}))).filter(x=>!wear.some(q=>q.d===x.d));
     if(!c.length&&!w.length)return toast('가져올 옷이나 기록이 없습니다.');const n0=closet.length;if(c.length)addItems(c);w.forEach(x=>{wear.push(x);put('wear',x.d,{o:x.o,temp:x.temp,at:Date.now()});});wear.sort((a,b)=>a.d<b.d?1:-1);$('move').value='';toast(`옷 ${closet.length-n0}벌과 기록 ${w.length}일을 가져왔습니다.`);},
 };
-function addItems(a){const nu=a.filter(x=>!closet.some(q=>q.slot===x.slot&&q.t===x.t&&q.c===x.c&&q.m===x.m)).map((x,i)=>({...x,at:Date.now()+i,id:'i'+(Date.now()+i).toString(36)+Math.random().toString(36).slice(2,6)}));if(!nu.length)return toast('이미 옷장에 있는 옷입니다.');closet=[...closet,...nu];drawCloset();for(const {id,...x} of nu)put('closet',id,x);toast(nu.length>1?`${nu.length}벌을 옷장에 넣었습니다.`:'옷장에 넣었습니다.');}
+// 옷장 링크: 칸 번호-종류-색-소재 번호를 _로 잇는다. 이미 나간 링크가 깨지지 않게 칸과 소재의 순서는 바꾸지 말고 뒤에만 더한다
+const SITE=WEB&&/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://sujaeyoo.github.io/daily-color-outfit/';
+const boxUrl=()=>SITE+'#box='+closet.map(i=>[SID.indexOf(i.slot),i.t,i.c,TYPES[i.slot][i.t].m.indexOf(i.m)].join('-')).join('_');
+const unbox=s=>s.split('_').slice(0,400).map(p=>{const [a,t,c,q]=p.split('-'),slot=SID[+a];return {slot,t,c,m:slot&&has(TYPES[slot],t)?TYPES[slot][t].m[+q]:null};}).filter(x=>okItem(x.slot,x));
+function takeLink(){const m=/^#box=([\w-]+)$/.exec(location.hash);if(!m)return false;const a=unbox(m[1]);history.replaceState(null,'','#closet');
+  if(!a.length)toast('링크에서 옷을 찾지 못했습니다. 링크 전체를 복사했는지 확인해 주세요.');else{const ids=addItems(a);if(ids)toast(`링크에서 옷 ${ids.length}벌을 가져왔습니다.`,()=>{closet=closet.filter(i=>!ids.includes(i.id));ids.forEach(i=>put('closet',i,null));drawCloset();});}return true;}
+function addItems(a){const nu=a.filter(x=>!closet.some(q=>q.slot===x.slot&&q.t===x.t&&q.c===x.c&&q.m===x.m)).map((x,i)=>({...x,at:Date.now()+i,id:'i'+(Date.now()+i).toString(36)+Math.random().toString(36).slice(2,6)}));if(!nu.length)return toast('이미 옷장에 있는 옷입니다.');closet=[...closet,...nu];drawCloset();for(const {id,...x} of nu)put('closet',id,x);toast(nu.length>1?`${nu.length}벌을 옷장에 넣었습니다.`:'옷장에 넣었습니다.');return nu.map(x=>x.id);}
 const pinned=k=>{const l=lock[k];return !!(l&&(l.c||l.t||l.m||l.x!==undefined))||((k==='outer'||k==='inner')&&cfg[k]!=='auto');};
 const pinText=k=>{const l=lock[k]||{},u=useOf(k),a=[l.c&&'색',l.t&&'종류',l.m&&'소재'].filter(Boolean);return a.length?`${a.join(', ')} 고정`:u==='off'?'빼기로 고정':u==='on'?'넣기로 고정':'';};
 const useOf=k=>k==='outer'||k==='inner'?cfg[k]:lock[k]?.x===0?'off':lock[k]?.x===1?'on':'auto';
@@ -149,13 +159,19 @@ function drawCond(){
   ${seg('occ',OCC,'상황')}${seg('scope',{all:'전체 컬러',closet:`내 옷장만 (${closet.length}벌)`},'추천 범위')}${cfg.scope==='closet'&&closet.length<4?'<p class="small soft">옷장에 없는 칸은 새 옷으로 채웁니다. <a href="#closet">내 옷장</a>에 옷을 먼저 넣어 주세요.</p>':''}
   <details class="more" ${more?'open':''}><summary data-k="more">아우터, 이너, 스타일, 피부 톤 설정</summary><div>${seg('outer',u,'아우터')}${seg('inner',u,'이너(히트텍)')}${seg('style',STYLE,'스타일')}${seg('skin',{none:'모름',warm:'따뜻한 톤',cool:'차가운 톤'},'피부 톤')}</div></details>`);
 }
+// 종류 고르기: 하위 카테고리 탭과 그림. gk는 탭 상태를 담는 이름
+function typePick(k,cur,on,c,act,gk){
+  const G=GROUPS[k],T=TYPES[k],g=G?(G[grp[gk]]?grp[gk]:T[cur]?.grp||Object.keys(G)[0]):null,list=G?G[g]:Object.keys(T);
+  const tabs=G?`<div class="tabs" role="group" aria-label="${SLOTS[k]} 하위 카테고리">${Object.entries(G).map(([n,a],i)=>`<button type="button" data-act="grp" data-slot="${gk}" data-v="${n}" data-k="g${gk}${i}" aria-pressed="${n===g}">${n} <span class="num">${a.length}</span></button>`).join('')}</div>`:'';
+  return tabs+`<div class="tiles">${list.map(t=>{const d=T[t],off=E.tempOff(d,cfg.temp)>1&&gk!=='form';return `<button type="button" data-act="${act}" data-slot="${k}" data-v="${t}" data-k="${gk==='form'?'ft':'t'}${t}" aria-pressed="${on===t}"><i>${Draw.svg({[k]:{t,c:c||d.c[0],m:d.m[0]}},{lite:1,box:Draw.BOX[k]})}</i><b>${d.n}</b>${off?`<span class="small soft">${cfg.temp<d.r[0]?'지금은 추움':'지금은 더움'}</span>`:''}</button>`;}).join('')}</div>`;
+}
 function editor(k){
   const x=outfit[k],l=lock[k]||{},u=useOf(k); let h='';
   if(OPTIONAL.includes(k))h+=`<div><h3>${SLOTS[k]} 사용</h3><div class="seg">${[['auto','자동'],['on','넣기'],['off','빼기']].map(([v,t])=>`<button data-act="use" data-slot="${k}" data-v="${v}" data-k="u${v}" aria-pressed="${u===v&&!(v==='auto'&&(l.c||l.t))}">${t}</button>`).join('')}</div></div>`;
   const mine=closet.filter(i=>i.slot===k); if(mine.length)h+=`<div><h3>내 옷장</h3><div class="seg">${mine.map(i=>`<button class="opt" data-act="mine" data-v="${esc(i.id)}" data-k="m${esc(i.id)}" aria-pressed="${!!x&&l.c===i.c&&l.t===i.t&&l.m===i.m}"><i class="sw" style="width:22px;height:22px;${fill(i.c)}"></i>${name(k,i)}</button>`).join('')}</div></div>`;
   const cs=E.colorScores(k,outfit,cx(),closet).filter(c=>k!=='belt'||['black','dbrown','brown','camel','navy','burgundy','grey','beige','white'].includes(c.c)); let top=cs.slice(0,8); if(l.c&&!top.some(c=>c.c===l.c))top=[cs.find(c=>c.c===l.c),...top.slice(0,7)].filter(Boolean);
   h+=`<div><h3>색 <span class="small soft">숫자는 이 색으로 바꿨을 때의 점수</span></h3><div class="sws num">${(allc?cs:top).map(({c,v})=>`<button data-act="color" data-slot="${k}" data-v="${c}" data-k="c${c}" aria-pressed="${l.c===c}"><i style="${fill(c)}"></i><span>${COLORS[c].n}<br><b>${Math.round(v)}</b></span></button>`).join('')}</div>${cs.length>8?`<button class="btn quiet" style="padding-inline:0" data-act="allc" data-k="allc">${allc?'잘 맞는 색만 보기':`전체 ${cs.length}색 보기`}</button>`:''}</div>`;
-  h+=`<div><h3>종류</h3><div class="seg">${Object.entries(TYPES[k]).map(([t,T])=>`<button data-act="type" data-slot="${k}" data-v="${t}" data-k="t${t}" aria-pressed="${l.t===t}">${T.n}${E.tempOff(T,cfg.temp)>1?`<span class="small ${l.t===t?'':'soft'}">${cfg.temp<T.r[0]?'추움':'더움'}</span>`:''}</button>`).join('')}</div></div>`;
+  h+=`<div><h3>종류 <span class="small soft">${x&&!l.t?`지금 추천은 ${TYPES[k][x.t].n}`:''}</span></h3>${typePick(k,x?.t,l.t,x?.c,'type',k)}</div>`;
   if(x)h+=`<div><h3>소재 <span class="small soft">${TYPES[k][x.t].n} 기준</span></h3><div class="seg">${TYPES[k][x.t].m.map(m=>`<button data-act="mat" data-slot="${k}" data-v="${m}" data-k="s${m}" aria-pressed="${l.m===m}">${m}</button>`).join('')}</div></div>`;
   return `<div class="edit">${h}</div>`;
 }
@@ -181,21 +197,23 @@ function drawToday(){drawLay();drawCond();drawRows();drawWearBtn();drawWhy();lat
 const top0=()=>$('v-today').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 
 // 내 옷장
+// 칸이나 종류를 바꾸면 그 종류에 흔한 색으로 맞춘다
+function ownColor(){const own=TYPES[form.slot][form.t].c;if(!own.includes(form.c))form.c=own[0];}
 function fixForm(){const T=TYPES[form.slot];if(!T[form.t])form.t=Object.keys(T)[0];if(!T[form.t].m.includes(form.m))form.m=T[form.t].m[0];const cs=formColors();if(!cs.includes(form.c))form.c=cs[0];}
 const formColors=()=>{const T=TYPES[form.slot][form.t].c;return [...T,...E.CID.filter(c=>!T.includes(c)&&!COLORS[c].pat&&!COLORS[c].denim)];};
 function drawForm(){const T=TYPES[form.slot];paint($('cform'),`<div class="field"><span>어떤 옷</span><div class="seg">${SID.map(k=>`<button type="button" data-act="fslot" data-v="${k}" data-k="f${k}" aria-pressed="${form.slot===k}">${SLOTS[k]}</button>`).join('')}</div></div>
-<label class="field"><span>종류</span><select id="ftype" data-k="ftype">${Object.entries(T).map(([t,d])=>`<option value="${t}" ${form.t===t?'selected':''}>${d.n}</option>`).join('')}</select></label>
+<div class="field"><span>종류</span><div>${typePick(form.slot,form.t,form.t,form.c,'ftype','form')}</div></div>
 <div class="field"><span>소재</span><div class="seg">${T[form.t].m.map(m=>`<button type="button" data-act="fmat" data-v="${m}" data-k="fm${m}" aria-pressed="${form.m===m}">${m}</button>`).join('')}</div></div>
 <div class="field"><span>색</span><div class="sws">${formColors().map(c=>`<button type="button" data-act="fcolor" data-v="${c}" data-k="fc${c}" aria-pressed="${form.c===c}"><i style="${fill(c)}"></i>${COLORS[c].n}</button>`).join('')}</div></div>
 <button type="button" class="btn on" data-act="add" data-k="add">${COLORS[form.c].n} ${T[form.t].n} 넣기</button>`);}
-function drawCloset(){drawForm();const note=cloud==='on'?'계정에 저장합니다. 다른 기기에서도 보입니다.':cloud==='wait'?'저장소에 연결하고 있습니다. 지금 넣은 옷은 이 브라우저에 먼저 남습니다.':'지금은 이 브라우저에만 저장합니다.';
+function drawCloset(){drawForm();const note=cloud==='on'?'계정에 저장합니다. 다른 기기에서도 보입니다.':cloud==='wait'?'저장소에 연결하고 있습니다. 지금 넣은 옷은 이 브라우저에 먼저 남습니다.':'이 브라우저에 저장합니다. 로그인은 필요 없습니다.';
   paint($('clist'),(closet.length?SID.filter(k=>closet.some(i=>i.slot===k)).map(k=>`<div class="grp"><h3>${SLOTS[k]}</h3><ul class="items">${closet.filter(i=>i.slot===k).map(i=>`<li><i class="sw" style="${fill(i.c)}"></i><div><b>${name(k,i)}</b><span>${i.m}</span></div><button class="pinb" data-act="del" data-v="${esc(i.id)}" data-k="d${esc(i.id)}" aria-label="${name(k,i)} 빼기" title="빼기"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16"/></svg></button></li>`).join('')}</ul></div>`).join(''):`<div class="empty"><p>아직 넣은 옷이 없습니다. 자주 입는 상의 3벌, 하의 2벌, 신발 1켤레부터 넣어 보세요.</p></div>`)+`<div class="acts" style="margin-top:22px"><button class="btn" data-act="addfit" data-k="addfit">오늘 조합을 통째로 넣기</button></div><p class="small soft" style="margin-top:12px">${note}</p>`);}
 function drawLog(){paint($('llist'),wear.length?`<ul class="log">${wear.slice(0,60).map(w=>`<li><div class="floor">${Draw.svg(w.o,{lite:1})}</div><b style="display:block;margin-top:8px">${and(E.title(w.o))}</b><span class="small soft num">${nice(w.d)}, ${w.temp}도</span><br><button class="btn quiet" data-act="unwear" data-v="${w.d}" data-k="w${w.d}">기록 지우기</button></li>`).join('')}</ul>`:'<div class="empty" style="margin-top:22px"><p>아직 기록이 없습니다. 오늘 화면에서 ‘오늘 이걸로 입기’를 누르면 여기에 쌓입니다.</p><a class="btn on" style="text-decoration:none" href="#today">오늘 조합 보기</a></div>');}
 // 조합식
 const WD={ref:'부위별 색 쌍이 출처에 있는지, 레퍼런스 착장 22벌과 색 배치가 가까운지 봅니다. 피해야 할 쌍은 22%를 깎습니다.',hue:'색상이 비슷하고 채도가 낮을수록 높습니다. (Schloss, Palmer 2011)',light:'아우터, 상의, 하의의 밝기 차이를 봅니다. 색은 다른데 구분이 안 되는 쌍은 낮춥니다.',mid:'완전히 맞춘 조합과 제각각인 조합을 모두 낮춥니다. 정점은 레퍼런스 22벌의 평균입니다. (Gray 외 2014)',point:'강한 색은 한 가지만, 작은 면적에 쓸 때 가장 높습니다.',fit:'상황에 맞는 격식, 기온, 소재 차이를 봅니다.',leather:'신발, 가방, 벨트의 가죽 색이 같은 계열인지 봅니다.',skin:'얼굴에 가까운 상의와 목도리만 봅니다. ‘모름’이면 계산에서 뺍니다.'};
 function drawFormula(){
   $('weights').innerHTML=Object.entries(E.W).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li><span class="p num">${v}</span><b>${E.WN[k]}</b><span class="soft">${WD[k]}</span></li>`).join('');
-  $('facts').innerHTML=[[Object.keys(E.EV).length+'쌍','출처에서 확인한 색 쌍'],['22벌','부위까지 명시된 레퍼런스 착장. 선호 LOOK 7벌 포함'],['65','출처를 빼고 채점한 평균 백분위. 무작위면 50']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+  $('facts').innerHTML=[[Object.keys(E.EV).length+'쌍','출처에서 확인한 색 쌍'],['22벌','부위까지 명시된 레퍼런스 착장. 선호 LOOK 7벌 포함'],['67','출처를 빼고 채점한 평균 백분위. 무작위면 50']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
   const L=Object.entries(SRC);$('nsrc').textContent=L.length;
   $('srcs').innerHTML=L.map(([k,s])=>`<li><b>${s.u?`<a href="${s.u}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</b><br><span class="small soft">${s.by?esc(s.by)+'. ':''}${s.k==='abs'?'요약 확인. ':s.k==='look'?'직접 보내 준 자료. ':'원문 확인. '}</span><br><span class="small">${esc(s.use)}</span></li>`).join('');
   drawPartner();
@@ -210,11 +228,11 @@ let tt; function toast(t,undo){const e=$('toast');e.innerHTML='';const s=documen
 // ---------- 이동과 입력 ----------
 const view=()=>{const h=location.hash.slice(1);return ['closet','log','formula'].includes(h)?h:'today';};
 function route(){const v=view();for(const k of['today','closet','log','formula'])$('v-'+k).hidden=k!==v;document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='closet')drawCloset();if(v==='log')drawLog();if(v==='formula')drawFormula();if(v==='today'&&outfit)drawCond();scrollTo(0,0);}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{takeLink();route();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){touched=true;act[b.dataset.act]?.(b.dataset);return;}
-  const g=e.target.closest('#lay [data-slot]');if(g){open=g.dataset.slot;allc=false;drawRows();$('r-'+open).scrollIntoView({block:innerWidth<680?'start':'nearest',behavior:'smooth'});}});
+  const g=e.target.closest('#lay [data-slot]');if(g){open=g.dataset.slot;allc=false;grp={};drawRows();$('r-'+open).scrollIntoView({block:innerWidth<680?'start':'nearest',behavior:'smooth'});}});
 document.addEventListener('input',e=>{if(e.target.id==='temp'){$('tout').lastChild.textContent=' '+e.target.value+'도';$('tnote').textContent=BANDS.find(b=>+e.target.value<=b[0])[1];}});
-document.addEventListener('change',e=>{if(e.target.id==='temp'){touched=true;cfg.temp=+e.target.value;cfg.asked=1;cfg.auto=0;roll();}if(e.target.id==='city'){touched=true;if(e.target.value!=='me'){cfg.loc=e.target.value;cfg.auto=1;save();drawCond();loadWx();}}if(e.target.id==='ftype'){form.t=e.target.value;fixForm();drawForm();}});
+document.addEventListener('change',e=>{if(e.target.id==='temp'){touched=true;cfg.temp=+e.target.value;cfg.asked=1;cfg.auto=0;roll();}if(e.target.id==='city'){touched=true;if(e.target.value!=='me'){cfg.loc=e.target.value;cfg.auto=1;save();drawCond();loadWx();}}});
 document.addEventListener('toggle',e=>{if(e.target.matches?.('details.more'))more=e.target.open;},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(ymd(new Date())!==today){today=ymd(new Date());lock={};n=0;hist=[];outfit=null;touched=false;roll(false);}loadWx();});
 
@@ -223,7 +241,7 @@ function start(d){
   if(d?.s){takeState(d.s);open=SLOTS[d.open]?d.open:null;more=!!d.more;if(d.form&&TYPES[d.form.slot]){form=d.form;fixForm();}touched=!!d.touched;}
   $('looks').innerHTML=E.LOOKS.map(l=>card(l.o,and(E.title(l.o)),l.n,`data-act="look" data-v="${l.id}"`)).join('');
   if(WEB){try{const w=JSON.parse(localStorage.getItem(LS+'-wx')||'null');if(w?.days&&typeof w.key==='string')wx=w;}catch{}useWx();}
-  if(outfit)drawToday();else roll(false); route(); connect(); loadWx(); if(WEB&&cfg.loc==='me')locate(true);
+  if(outfit)drawToday();else roll(false); takeLink(); route(); connect(); loadWx(); if(WEB&&cfg.loc==='me')locate(true);
 }
 window.claude?.hot?.snapshot(()=>({s:cur(),open,more,form,touched}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);

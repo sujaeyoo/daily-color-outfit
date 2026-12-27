@@ -113,6 +113,16 @@ form{display:grid;gap:16px;align-content:start}
 textarea{width:100%;padding:10px 12px;border:1.5px solid var(--edge);border-radius:3px;background:var(--paper);font-size:16px}
 .place{display:flex;gap:8px}.place select{flex:1;max-width:260px}.temp .btn{grid-column:1/-1;justify-self:start;padding-inline:0}
 .temp output small{font-size:15px;font-weight:500}
+input.url{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--edge);border-radius:3px;background:var(--paper);font-size:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:0 18px;border-bottom:1.5px solid var(--line);margin-bottom:12px}
+.tabs button{min-height:44px;font-size:15px;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 8px}
+.tiles button{display:grid;gap:5px;align-content:start;font-size:14px;line-height:1.3}
+.tiles i{display:block;height:92px;padding:6px;background:var(--floor);border-radius:2px}
+.tiles svg{display:block;width:100%;height:100%}.tiles b{font-weight:500}.tiles .small{font-size:13px}
+.tiles button[aria-pressed=true] i{outline:3px solid var(--pin);outline-offset:2px}.tiles button[aria-pressed=true] b{font-weight:600}
+.keep{margin-top:44px;padding:22px;background:var(--paper2);display:grid;gap:12px;justify-items:start}.keep p{max-width:44em}
 select{min-height:46px;width:100%;padding:8px 12px;border:1.5px solid var(--edge);border-radius:3px;background:var(--paper);font-size:16px}
 .empty{padding:22px;background:var(--paper2);display:grid;gap:12px;justify-items:start}
 .log{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px;margin-top:22px}
@@ -182,7 +192,10 @@ select{min-height:46px;width:100%;padding:8px 12px;border:1.5px solid var(--edge
 
 <main id="v-closet" hidden><section class="band"><div class="wrap"><h2>내 옷장</h2><p class="lead">가진 옷을 넣으면 오늘 화면에서 내 옷장만으로 조합할 수 있습니다.</p>
  <div class="two"><form id="cform" onsubmit="return false"></form><div id="clist"></div></div>
- <details class="more" style="margin-top:34px"><summary>다른 기기나 화면으로 옷장 옮기기</summary><div style="max-width:560px"><p class="small soft">옷장과 착용 기록을 글로 복사합니다. 옮길 곳의 같은 칸에 붙여 넣고 가져오기를 누르세요.</p>
+ <div class="keep"><h3>로그인 없이 다른 기기에서 쓰기</h3><p>옷장이 담긴 링크를 복사해 다른 기기에서 한 번 여세요. 옷이 그대로 들어옵니다. 링크를 보관하면 브라우저 기록을 지운 뒤에도 옷장을 되살릴 수 있습니다.</p>
+ <button class="btn on" data-act="box" data-k="box">내 옷장 링크 복사</button><input class="url" id="boxurl" readonly hidden aria-label="내 옷장 링크">
+ <p class="small soft">옷을 새로 넣었다면 링크도 다시 복사하세요. 링크를 받은 사람은 옷장 목록을 볼 수 있습니다. 메신저 안에서 열면 그 안에만 저장되니 Safari나 Chrome에서 여세요.</p></div>
+ <details class="more" style="margin-top:20px"><summary>착용 기록까지 옮기기</summary><div style="max-width:560px"><p class="small soft">옷장과 착용 기록을 글로 복사합니다. 옮길 곳의 같은 칸에 붙여 넣고 가져오기를 누르세요.</p>
  <button class="btn" data-act="copy" data-k="copy" style="justify-self:start">옷장과 기록 복사하기</button><label class="field"><span>복사한 글</span><textarea id="move" rows="4"></textarea></label><button class="btn" data-act="paste" data-k="paste" style="justify-self:start">가져오기</button></div></details></div></section></main>
 
 <main id="v-log" hidden><section class="band"><div class="wrap"><h2>착용 기록</h2><p class="lead">최근 14일 안에 입은 조합과 비슷할수록 추천 점수를 깎습니다. 어제 입은 조합을 가장 크게 깎습니다. 추천만 받고 기록하지 않은 조합도 겹치지 않게 합니다.</p><div id="llist"></div></div></section></main>
@@ -193,9 +206,9 @@ select{min-height:46px;width:100%;padding:8px 12px;border:1.5px solid var(--edge
  <section class="band alt"><div class="wrap"><h2>검증 결과와 한계</h2><div class="facts num" id="facts"></div>
   <ul class="lead" style="display:grid;gap:8px;margin-top:26px">
    <li>검증 방법: 레퍼런스 착장 22벌을 한 벌씩 채점했습니다. 그 착장이 나온 출처는 근거표에서 뺐습니다. 무작위 조합 1,500벌과 비교했습니다.</li>
-   <li>평균 65는 방향은 맞지만 강한 예측력은 아니라는 뜻입니다. 점수는 정답이 아니라 후보를 거르는 기준으로 쓰세요.</li>
-   <li>더스티핑크 셔츠 착장 2벌은 백분위 6과 7입니다. 근거가 한 매체뿐이라 이 식이 저평가합니다.</li>
-   <li>선호 LOOK 5, 6, 7도 자기 근거를 빼면 40, 19, 41로 중간 아래입니다. 그래서 실제 추천에는 LOOK 7개를 모두 넣어 계산합니다.</li>
+   <li>평균 67은 방향은 맞지만 강한 예측력은 아니라는 뜻입니다. 점수는 정답이 아니라 후보를 거르는 기준으로 쓰세요.</li>
+   <li>더스티핑크 셔츠 착장 2벌은 백분위 34와 7입니다. 근거가 적어 이 식이 저평가합니다.</li>
+   <li>선호 LOOK 5, 6, 7도 자기 근거를 빼면 43, 20, 42로 중간 아래입니다. 그래서 실제 추천에는 LOOK 7개를 모두 넣어 계산합니다.</li>
    <li>색 조화 연구는 옷이 아닌 색 사각형으로 실험했습니다. 남성복 연구의 평가자는 239명이고 여성이 69%입니다.</li>
    <li>피부 톤은 근거가 약해 3점만 줍니다. 2023년 연구는 피부색의 영향이 작다고 보고했습니다.</li>
    <li>밝은 바지에 검정 신발을 피하라는 클래식 조언도 있습니다. 선호 LOOK 1과 3이 이 구성이라 감점하지 않습니다.</li>

@@ -20,6 +20,7 @@ const Draw = (() => {
       else if (x.m==='데님') { w=5;h=5;tr='rotate(38)';b=`<path d="M0 1H5" stroke="${c2}" stroke-width="1" opacity=".32"/><path d="M0 3.4H5" stroke="${c1}" stroke-width=".8" opacity=".22"/>`; }
       else if (['knit','turtle','half','cardi','polo','scarf','bean'].includes(Engine.TYPES[slot][x.t].g)) { w=9;h=8;b=`<path d="M0 0L4.5 5L9 0M0 8L4.5 13L9 8" fill="none" stroke="${c1}" stroke-width="1.2" opacity=".38"/><path d="M0 3L4.5 8L9 3" fill="none" stroke="${c2}" stroke-width=".9" opacity=".26"/>`; }
       else if (x.m==='트위드'||x.m==='플란넬'||(x.m==='울'&&slot==='outer')||(x.m==='캐시미어'&&slot==='outer')) { w=11;h=11;tr='rotate(24)';b=`<path d="M1 2h3M6 5h3M2 8h2M8 9h2" stroke="${c2}" stroke-width="1" opacity=".34"/><path d="M5 1h2M1 5h2M6 8h2" stroke="${c1}" stroke-width="1" opacity=".4"/>`; }
+      else if (x.m==='폴리에스터') { w=11;h=10;b=`<path d="M1.5 0V10" stroke="${c1}" stroke-width="2.4" opacity=".5"/><path d="M5.5 0V10" stroke="${c2}" stroke-width="3" opacity=".4"/>`; }
       else if (x.m==='캔버스'||x.m==='린넨') { w=6;h=6;b=`<path d="M0 1.5H6M0 4.5H6" stroke="${c1}" stroke-width=".8" opacity=".25"/><path d="M1.5 0V6M4.5 0V6" stroke="${c2}" stroke-width=".8" opacity=".3"/>`; }
       else return null; return pat('t'+slot,w,h,b,tr); };
     // 셔츠 스트라이프, 목도리 무늬
@@ -49,7 +50,7 @@ const Draw = (() => {
       return cloth('bottom',x,d,fold,e); };
 
     // ---- 상의 ----
-    const TUCK = {shirt:1,turtle:1,henley:1,tee:1,polo:1,shirtS:1,poloS:1};
+    const TUCK = {shirt:1,turtle:1,henley:1,pleat:1,tee:1,polo:1,shirtS:1,poloS:1};
     const top = (x,sleeves) => { const g=Engine.TYPES.top[x.t].g, short=['tee','shirtS','poloS'].includes(g), tk=TUCK[g], by=tk?404:446;
       const body = !sleeves ? [[322,86],[262,108],[252,by],[370,by+5]] : short ? [[322,86],[248,110],[214,132,194,176,176,232],[232,258],[250,222],[252,by],[370,by+5]] : [[322,86],[246,110],[196,130,184,210,166,330],[156,418],[208,430],[222,350,236,290,250,240],[250,by],[370,by+5]];
       const d=sym([370,112],[[350,112,332,104,322,86],...body.slice(1)]);
@@ -65,6 +66,7 @@ const Draw = (() => {
       if (g==='sweat') e+=crew+`<path d="M358 121L370 140L382 121" ${st}/>`+cuffs+hemRib;
       if (g==='tee') e+=crew+(sleeves?both(`<path d="M180 222L234 246" ${dash}/>`):'');
       if (g==='henley') e+=crew+placket(196,3)+cuffs;
+      if (g==='pleat') { let q=''; for (let i=264;i<=476;i+=lite?18:22) if (Math.abs(i-371)>12) q+=`M${i} ${i<322||i>418?112+Math.max(0,Math.abs(i-370)-90)*.12:130}V${by-2}`; e+=`<path d="${q}" ${st} opacity=".5" stroke-width="1.6"/>`+(sleeves?both(`<path d="M206 150C192 220 182 300 176 416M226 146C212 220 202 300 194 422" ${st} opacity=".45"/>`):'')+crew+placket(206,4)+cuffs; }
       if (g==='turtle') e+=`<path d="M326 96C322 70 326 52 334 46C356 38 384 38 406 46C414 52 418 70 414 96C400 116 340 116 326 96Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M328 74C350 86 390 86 412 74" ${st}/>`+rib(338,404,50,102)+cuffs;
       if (g==='half') e+=`<path d="M322 90C318 70 326 56 336 52L368 74L404 52C414 56 422 70 418 90C404 118 336 118 322 90Z" fill="FF" stroke="LN" stroke-width="1.8"/><path d="M370 74V206" stroke="LO" stroke-width="7"/><path d="M370 74V206" stroke="#b9b9b6" stroke-width="2.4" stroke-dasharray="3 2"/><rect x="366" y="112" width="8" height="18" rx="2" fill="#c9c9c5"/>`+cuffs+hemRib;
       if (g==='shirt'||g==='shirtS') e+=`<path d="M361 116V${by}M379 116V${by}" ${st}/>`+Array.from({length:6},(_,i)=>`<circle cx="370" cy="${140+i*48}" r="3.6" fill="#f4f2ec" stroke="LO"/>`).join('')+shirtCollar+`<path d="M406 188H452V232L429 243L406 232Z" ${st}/>`+cuffs;
@@ -106,8 +108,8 @@ const Draw = (() => {
       return `<path d="${fr(308,352,304)}${fr(392,436,274)}" fill="none" stroke="${t.f}" stroke-width="3.4"/>`+band(R,48)+band(L,48)+`<g stroke-linejoin="round">${band(loop,42)}</g>`; };
 
     // ---- 신발 (위에서 본 모양, 앞코가 위) ----
-    const shoes = x => { const g=Engine.TYPES.shoes[x.t].g, t=tone(hexOf(x)), boot=['chukka','chelsea','work'].includes(g), sn=g==='sneak'||g==='retro';
-      const sole = sn ? (x.c==='white'||x.c==='cream'?'#e2e0da':'#efeee9') : x.t==='chukka'||x.t==='work' ? '#b99b72' : mix(C[x.c].h,'#000000',.55);
+    const shoes = x => { const g=Engine.TYPES.shoes[x.t].g, t=tone(hexOf(x)), boot=['chukka','chelsea','work','zip','hike'].includes(g), sn=['sneak','retro','canvas','gat','runner','high','slip'].includes(g), open=['clog','mule','sandal','slide'].includes(g), pale=x.c==='white'||x.c==='cream', cork=g==='slide'?t.lo:g==='mule'?'#8a6a4c':'#b8956a';
+      const sole = open ? mix(cork,'#000000',.28) : g==='boat' ? '#ece9df' : g==='hike' ? '#2b2a28' : sn ? (pale?'#e2e0da':'#efeee9') : x.t==='chukka'||x.t==='work' ? '#b99b72' : mix(C[x.c].h,'#000000',.55);
       const out='M0-84C24-84 33-60 32-32C31-6 26 14 28 42C30 72 18 86 0 86C-18 86-30 72-28 42C-26 14-31-6-32-32C-33-60-24-84 0-84Z';
       const up='M0-77C19-77 26-56 25-32C24-6 20 14 22 42C23 66 14 78 0 78C-14 78-23 66-22 42C-20 14-24-6-25-32C-26-56-19-77 0-77Z';
       const lace=(a,b,n)=>Array.from({length:n},(_,i)=>{const y=a+(b-a)*i/(n-1);return `M-11 ${y}L11 ${y+5}`;}).join('');
@@ -115,10 +117,23 @@ const Draw = (() => {
       let e='';
       const hole=(y,ry)=>`<ellipse cx="0" cy="${y}" rx="15" ry="${ry}" fill="${mix(t.lo,'#000000',.35)}" stroke="${t.ln}" stroke-width="1.6"/>`;
       if (g==='derby') e=hole(44,26)+`<path d="M-18-6C-10-22 10-22 18-6L15 26H-15Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/><path d="${lace(-8,18,4)}" stroke="${t.lo}" stroke-width="5" stroke-linecap="round"/><path d="${lace(-9,17,4)}" stroke="${t.hi}" stroke-width="1.6" stroke-linecap="round"/><path d="M-21-40C-12-50 12-50 21-40" ${line}/>`;
-      if (g==='loafer') e=hole(38,34)+`<path d="M-20-34C-14-58 14-58 20-34L17 6H-17Z" ${line}/><path d="M-24-10H24V10H-24Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/><path d="M-8 0H8" stroke="${t.lo}" stroke-width="4"/>`;
-      if (sn) e=hole(46,24)+`<path d="M-13-28H13L15 30H-15Z" fill="${t.hi}" opacity=".6"/><path d="${lace(-24,18,5)}" stroke="${x.c==='white'||x.c==='cream'?'#cfccc4':'#efeee9'}" stroke-width="4" stroke-linecap="round"/><path d="M-22-46C-14-58 14-58 22-46" ${line}/>${g==='retro'?`<path d="M-24-22L-15 2L-22 26M24-22L15 2L22 26" fill="none" stroke="${x.c==='white'||x.c==='cream'?t.lo:'#efeee9'}" stroke-width="6"/>`:''}`;
-      if (boot) e=`<ellipse cx="0" cy="44" rx="23" ry="33" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/>`+hole(46,24)+(g==='chelsea'?`<path d="M-22 34H-15V58H-22ZM22 34H15V58H22Z" fill="${t.lo}"/><path d="M-5 74V90H5V74" ${line}/>`:`<path d="M-15-20H15L17 16H-17Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/><path d="${lace(-12,10,g==='work'?4:2)}" stroke="${g==='work'?'#d9c08f':t.lo}" stroke-width="4.4" stroke-linecap="round"/>`)+(g==='work'?`<path d="M-24-40H24" ${line}/>`:'');
-      const one=`<path d="${out}" fill="${sole}"/><path d="${up}" fill="${t.f}"/>${lite?'':`<path d="M-12-58C-18-40-16-20-14-6" fill="none" stroke="${t.hi}" stroke-width="9" opacity=".5" stroke-linecap="round" filter="url(#${id}b)"/>`}${e}<path d="${out}" fill="none" stroke="${t.lo}" stroke-width="1.4"/>`;
+      const buckle=(a,b)=>`<rect x="${a-6}" y="${b-7}" width="12" height="14" rx="2" fill="none" stroke="#cfccc2" stroke-width="3.2"/>`;
+      if (g==='oxf') e=hole(44,26)+`<path d="M-15-4C-8-16 8-16 15-4L12 24H-12Z" ${line}/><path d="M0-10V22" ${line}/><path d="${lace(-4,17,4).replace(/11/g,'7')}" stroke="${t.hi}" stroke-width="2.6" stroke-linecap="round"/><path d="M-24-40H24M-24-35H24" ${line}/>`;
+      if (g==='monk') e=hole(44,28)+`<path d="M-23-14L24-20V2L-23 12Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/>${buckle(13,-8)}<path d="M-22-42C-12-50 12-50 22-42" ${line}/>`;
+      if (g==='boat') e=hole(40,32)+`<path d="M-18-28C-14-60 14-60 18-28L15 0H-15Z" ${line}/><path d="M-20 4C-24 40-16 70 0 72C16 70 24 40 20 4" fill="none" stroke="#d8c7a4" stroke-width="3.4" stroke-dasharray="9 6"/><path d="M-9-14L9-8M-9-4L9 2" stroke="#d8c7a4" stroke-width="4" stroke-linecap="round"/>`;
+      if (g==='loafer'||g==='tassel') e=hole(38,34)+`<path d="M-20-34C-14-58 14-58 20-34L17 6H-17Z" ${line}/><path d="M-24-10H24V10H-24Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/>${g==='tassel'?`<path d="M-3 0L-8 20M3 0L8 20" stroke="${t.hi}" stroke-width="6" stroke-linecap="round"/><path d="M-3 0L-8 20M3 0L8 20" stroke="${t.ln}" stroke-width="1.4"/>`:`<path d="M-8 0H8" stroke="${t.lo}" stroke-width="4"/>`}`;
+      const lc=pale?'#cfccc4':'#efeee9';
+      if (g==='slip') e=hole(34,38)+`<path d="M-24-8L-13-12V8L-24 14ZM24-8L13-12V8L24 14Z" fill="${t.lo}"/><path d="M-14-6C-8-12 8-12 14-6" ${line}/>`;
+      else if (g==='high') e=`<ellipse cx="0" cy="46" rx="24" ry="35" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/>`+hole(58,19)+`<path d="M-13-28H13L15 40H-15Z" fill="${t.hi}" opacity=".5"/><path d="${lace(-24,34,8)}" stroke="${lc}" stroke-width="4" stroke-linecap="round"/><path d="M-23-42C-20-76 20-76 23-42C10-36-10-36-23-42Z" fill="#efeee9" stroke="${t.ln}" stroke-width="1.6"/>`;
+      else if (sn) e=(g==='gat'?`<path d="M-25-32C-26-56-19-77 0-77C19-77 26-56 25-32C12-42-12-42-25-32ZM-23 26C-22 60-14 78 0 78C14 78 22 60 23 26L15 34H-15Z" fill="${mix(C[x.c].h,'#8d7a62',.38)}"/>`:g==='canvas'?`<path d="M-24-40C-22-77 22-77 24-40C10-33-10-33-24-40Z" fill="#efeee9" stroke="${t.ln}" stroke-width="1.6"/>`:g==='runner'?`<path d="M-26-34L-14-20M-25-16L-14-2M-23 2L-14 14M26-34L14-20M25-16L14-2M23 2L14 14" stroke="${pale?t.lo:t.hi}" stroke-width="5"/><path d="M-20-58C-10-66 10-66 20-58" fill="none" stroke="${t.hi}" stroke-width="6"/>`:'')+hole(46,24)+`<path d="M-13-28H13L15 30H-15Z" fill="${t.hi}" opacity=".6"/><path d="${lace(-24,18,5)}" stroke="${lc}" stroke-width="4" stroke-linecap="round"/>${g==='sneak'||g==='retro'?`<path d="M-22-46C-14-58 14-58 22-46" ${line}/>`:''}${g==='retro'?`<path d="M-24-22L-15 2L-22 26M24-22L15 2L22 26" fill="none" stroke="${x.c==='white'||x.c==='cream'?t.lo:'#efeee9'}" stroke-width="6"/>`:''}`;
+      if (boot) e=`<ellipse cx="0" cy="44" rx="23" ry="33" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/>`+hole(46,24)+(g==='chelsea'?`<path d="M-22 34H-15V58H-22ZM22 34H15V58H22Z" fill="${t.lo}"/><path d="M-5 74V90H5V74" ${line}/>`:g==='zip'?`<path d="M16 14C21 32 21 52 14 72" fill="none" stroke="${t.lo}" stroke-width="7"/><path d="M16 14C21 32 21 52 14 72" fill="none" stroke="#c9c9c5" stroke-width="2.6" stroke-dasharray="3 2"/><path d="M-22-34C-12-44 12-44 22-34" ${line} opacity=".6"/>`:`<path d="M-15-20H15L17 16H-17Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/><path d="${lace(-12,10,g==='chukka'?2:4)}" stroke="${g==='work'?'#d9c08f':g==='hike'?'#b8442f':t.lo}" stroke-width="4.4" stroke-linecap="round"/>`)+(g==='work'?`<path d="M-24-40H24" ${line}/>`:g==='hike'?`<path d="M-25-36C-14-46 14-46 25-36C26-58 18-77 0-77C-18-77-26-58-25-36Z" fill="${t.lo}" opacity=".55"/><path d="M-15-10h.1M15-10h.1M-15 0h.1M15 0h.1M-15 10h.1M15 10h.1" stroke="#c6c4bd" stroke-width="5" stroke-linecap="round"/>`:'');
+      const band=(a,b)=>`<path d="M-27 ${a}C-10 ${a-7} 10 ${a-7} 27 ${a}L26 ${b}C10 ${b-6}-10 ${b-6}-26 ${b}Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/>`;
+      const vamp=`<path d="M0-79C20-79 28-56 27-32C26-14 24 0 25 8C10 15-10 15-25 8C-24 0-26-14-27-32C-28-56-20-79 0-79Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/>`;
+      if (g==='clog') e=vamp+`<path d="M-26-16L26-10V6L-26 0Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/>`+buckle(14,-3);
+      if (g==='mule') e=vamp+`<path d="M-20-34C-14-60 14-60 20-34L17-10H-17Z" ${line}/><path d="M-26-20H26V-2H-26Z" fill="${t.f}" stroke="${t.ln}" stroke-width="1.8"/><path d="M-8-11H8" stroke="${t.lo}" stroke-width="4"/>`;
+      if (g==='sandal') e=band(-54,-34)+band(-14,6)+`<path d="M-25 34C-22 60-12 74 0 74C12 74 22 60 25 34" fill="none" stroke="${t.f}" stroke-width="8"/>`+buckle(17,-46)+buckle(17,-6);
+      if (g==='slide') e=band(-54,-6);
+      const one=`<path d="${out}" fill="${sole}"/><path d="${up}" fill="${open?cork:t.f}"/>${lite||open?'':`<path d="M-12-58C-18-40-16-20-14-6" fill="none" stroke="${t.hi}" stroke-width="9" opacity=".5" stroke-linecap="round" filter="url(#${id}b)"/>`}${e}<path d="${out}" fill="none" stroke="${t.lo}" stroke-width="1.4"/>`;
       return `<g transform="translate(92 726) rotate(28)">${one}</g><g transform="translate(164 800) rotate(28)">${one}</g>`; };
 
     // ---- 가방 ----
@@ -164,6 +179,8 @@ const Draw = (() => {
   }
   // 고정 표시(시침핀)를 꽂을 위치
   const PIN = {outer:[196,214],top:[370,214],bottom:[300,660],shoes:[108,690],bag:[600,520],scarf:[334,250],hat:[628,88],belt:[96,540],inner:[622,800]};
-  return {svg,PIN,mix};
+  // 종류 고르기 화면에서 한 칸만 잘라 보여 줄 때의 범위
+  const BOX = {outer:'110 60 520 670',top:'140 26 460 432',bottom:'212 384 316 512',shoes:'24 620 210 272',bag:'470 376 270 330',scarf:'280 50 200 300',hat:'536 46 184 156',belt:'44 500 104 120',inner:'530 740 184 150'};
+  return {svg,PIN,BOX,mix};
 })();
 if (typeof module!=='undefined') module.exports=Draw;
