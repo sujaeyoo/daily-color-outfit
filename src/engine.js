@@ -207,6 +207,16 @@ const Engine = (() => {
   // 고를 때 알아보기 쉽게 함께 보여 주는 대표 제품
   const EX = {top:{kvest:'셔츠 위에 입기', breton:'세인트 제임스', pique:'라코스테', halfs:'하프집 스웨트셔츠'}, bottom:{fatig:'군용 작업 바지', carp:'칼하트 더블 니', jogger:'스웨트 팬츠', para:'파라슈트 팬츠', sshort:'버뮤다 팬츠', denim:'리바이스 501'}, bag:{eco:'에코백', sling:'한쪽으로 메는 작은 가방', hobo:'호보백', boston:'더플백'}, hat:{short:'워치캡', camp:'5패널 캡', flat:'플랫캡', trap:'트래퍼 햇'}, belt:{web:'천 벨트', mesh:'꼬임 벨트'}, outer:{puffer:'노스페이스 눕시', lpuff:'벤치 파카', light:'유니클로 울트라 라이트 다운', ma1:'MA-1', field:'M-65', fleece:'파타고니아 레트로 X', varsi:'과잠', djack:'리바이스 트러커', trench:'매킨토시', dcoat:'단추 두 줄 롱 코트', duffle:'떡볶이 코트'}, shoes:{sneak:'커먼 프로젝트, 스탠 스미스', nb:'뉴발란스 990, 574', runner:'나이키 페가수스', retro:'오니츠카 타이거', gat:'아디다스 BW 아미', court:'에어 포스 1, 덩크 로우', jordan:'에어 조던 1 하이', canvas:'컨버스 로우', high:'컨버스 하이', slip:'반스 슬립온', derby:'닥터마틴 1461', chukka:'클락스 데저트 부츠', wally:'클락스 왈라비', work:'레드윙', ugg:'어그 클래식', uggs:'어그 타스만', croc:'크록스', clog:'버켄스탁 보스턴', sandal:'테바', slide:'아디다스 아딜렛'}};
   for (const k in EX) for (const t in EX[k]) TYPES[k][t].ex=EX[k][t];
+  // ---------- 핏 ----------
+  // 아우터와 상의는 같은 기준, 하의는 통의 모양으로 나눈다. FITW는 종류마다 고를 수 있는 핏과 나오는 비중(정핏 오버핏 크롭핏 / 스트레이트 와이드 벌룬). 0이면 고를 수 없다
+  const FITS = {outer:{reg:'정핏',over:'오버핏',crop:'크롭핏'}, top:{reg:'정핏',over:'오버핏',crop:'크롭핏'}, bottom:{str:'스트레이트 핏',wide:'와이드 핏',ball:'벌룬 핏'}};
+  const FITW = {
+    outer:'balma=.8/1/0 coat=1/.8/0 dcoat=1/.7/0 pea=1/.5/0 duffle=1/.8/0 trench=.9/1/0 field=1/.8/0 lpuff=1/.6/0 light=1/.5/.5 vest=1/.4/.6 puffer=.8/.8/1 ma1=.8/.8/1 must=1/.7/.8 blou=1/.6/1 suede=1/.5/.8 lea=1/.5/.8 blazer=1/.6/.2 chore=1/.7/.6 djack=.8/.7/1 fleece=1/.8/.4 varsi=1/.8/.8 hoodz=.9/1/.6 cardi=1/.6/.6 wind=1/.8/.7',
+    top:'knit=1/.8/.6 cable=1/.8/.5 kvest=1/.5/.7 turtle=1/.5/.3 half=1/.7/.5 henley=1/.5/.5 pleat=1/.7/.5 ox=1/.7/.3 dress=1/.3/0 lshirt=1/.9/.3 dshirt=1/.7/.4 flan=.9/1/.4 sweat=.9/1/.7 halfs=.9/1/.6 rugby=1/1/.4 hood=.8/1/.7 polo=1/.6/.6 ltee=1/.9/.5 mock=1/.5/.5 breton=1/.8/.5 tank=1/.3/.5 tee=1/1/.7 pique=1/.5/.5 sshirt=1/1/.7',
+    bottom:'slacks=1/.9/.25 band=.9/1/.4 chino=1/.9/.45 denim=1/.9/.5 cord=1/.9/.4 fatig=1/.9/.4 cargo=1/1/.5 carp=1/1/.35 jogger=1/.8/.6 para=.6/1/.9 track=1/1/.5 summer=1/.9/.25 linen=1/1/.4 shorts=1/1/0 sshort=1/.9/0 dshort=1/1/0',
+  };
+  for (const k in FITW) { const ids=Object.keys(FITS[k]); for (const s of FITW[k].split(' ')) { const [t,w]=s.split('='); TYPES[k][t].fit=Object.fromEntries(w.split('/').map((v,i)=>[ids[i],+v]).filter(x=>x[1])); } for (const t in TYPES[k]) if (!TYPES[k][t].fit) throw Error('핏 없음 '+t); }
+  const hasFit = (k,t,f) => typeof f==='string' && !!FITS[k] && Object.prototype.hasOwnProperty.call(TYPES[k][t]?.fit||{},f);
   const SLOTS = {inner:'이너', outer:'아우터', top:'상의', bottom:'하의', shoes:'신발', bag:'가방', scarf:'목도리', hat:'모자', belt:'벨트'};
   const OPTIONAL = ['inner','outer','bag','scarf','hat','belt'];
   const SID = Object.keys(SLOTS);
@@ -251,6 +261,14 @@ const Engine = (() => {
     pin: {t:'핀터레스트 남자 코디 핀 118개', by:'Pinterest', k:'pin', use:'서로 다른 핀 2개 이상에서 겹친 색 쌍과, 색이 부위별로 적힌 착장. 핀의 제목과 검색 요약으로 확인. 근거 비중은 매체 원문의 절반'},
     pn26:{t:'The intentional man: 2026 Men\u2019s Trend Report', by:'Pinterest Newsroom, 2026', u:'https://newsroom.pinterest.com/en-gb/news/men-trend-report-2026/', k:'media', use:'리포트에 실린 사진의 착장. 카키 니트 조끼와 크림 셔츠, 캐멀 자켓과 크림, 다크브라운 가죽 자켓과 블랙 터틀넥'},
     pn25:{t:'Pinterest Men\u2019s Trend Report', by:'Pinterest Newsroom, 2025', u:'https://newsroom.pinterest.com/news/the-pinterest-mens-trend-report', k:'media', use:'리포트에 실린 사진의 착장. 러스트 상의와 블랙 바지, 그린 후디와 버터옐로 볼캡'},
+    esqd:{t:'감각 좋은 남성들의 데님 팬츠 활용법 4', by:'에스콰이어 코리아, 2026', u:'https://www.esquirekorea.co.kr/article/1899688', k:'media', use:'핏: 와이드에는 크롭 기장이나 타이트한 상의, 또는 박시한 셔츠. 벨트로 허리를 잡으면 실루엣이 또렷해짐. 스트레이트는 어디에나 맞는 기본'},
+    gqfa:{t:'한국 남자들이 올가을 입어야 할 바지, 딱 정해드림', by:'GQ 코리아, 2026', u:'https://www.gqkorea.co.kr/?p=399285', k:'media', use:'핏: 여유 있는 스트레이트가 겉옷 여러 겹을 받쳐 줌. 오버사이즈 블레이저에는 더 넓은 바지. 바지가 너무 붙으면 상체 부피 때문에 다리가 가늘어 보임'},
+    gqba:{t:'2026년 봄, 절대 입지 말아야 할 남자 바지와 입어야 할 바지 추천 10', by:'GQ 코리아, 2026', u:'https://www.gqkorea.co.kr/?p=367057', k:'media', use:'핏: 스트레이트로 돌아가는 흐름. 배럴 팬츠는 쉽게 입기 어려운 과감한 선택이라 벌룬 핏은 덜 추천'},
+    vgbl:{t:'바람 잔뜩 들어간 팬츠! 올봄 거리를 점령한 이 실루엣의 정체', by:'보그 코리아, 2026', u:'https://www.vogue.co.kr/2026/03/09/%EB%B0%94%EB%9E%8C-%EC%9E%94%EB%9C%A9-%EB%93%A4%EC%96%B4%EA%B0%84-%ED%8C%AC%EC%B8%A0-%EC%98%AC%EB%B4%84-%EA%B1%B0%EB%A6%AC%EB%A5%BC-%EC%A0%90%EB%A0%B9%ED%95%9C-%EC%9D%B4-%EC%8B%A4%EB%A3%A8%EC%97%A3/', k:'media', use:'핏: 벌룬 팬츠에는 상의를 넣어 입거나 크롭. 위에서 볼륨을 잡아야 비율이 안정됨. 남성만을 위한 기사는 아님'},
+    vgwd:{t:'와이드 팬츠 새롭게 입는 7가지 방법', by:'보그 코리아, 2025', u:'https://www.vogue.co.kr/2025/10/15/%EC%99%80%EC%9D%B4%EB%93%9C-%ED%8C%AC%EC%B8%A0-%EC%83%88%EB%A1%AD%EA%B2%8C-%EC%9E%85%EB%8A%94-7%EA%B0%80%EC%A7%80-%EB%B0%A9%EB%B2%95', k:'media', use:'핏: 하이웨이스트 와이드 팬츠와 크롭 가죽 봄버, 와이드 팬츠와 롱 코트. 남성만을 위한 기사는 아님'},
+    mrpw:{t:'How To Get Wide-Leg Trousers Right', by:'MR PORTER', u:'https://www.mrporter.com/journal/fashion/wide-leg-pants-men-guide-25329258', k:'abs', use:'핏: 넓은 바지는 작은 상의로 균형을 잡음. 길고 늘어지는 옷보다 허리 바로 위에서 끝나는 박시한 니트'},
+    rmrl:{t:'How To Dress Well With A Long Torso And Short Legs', by:'Real Men Real Style, 2026', u:'https://www.realmenrealstyle.com/long-torso-short-legs/', k:'media', use:'핏: 다리가 길어 보이려면 골반 바로 위에서 끝나는 짧은 자켓, 밑위가 긴 바지에 상의를 넣어 입기'},
+    legb:{t:'The influence of leg-to-body ratio, arm-to-body ratio and intra-limb ratio on male human attractiveness', by:'Versluys 외, Royal Society Open Science, 2018', u:'https://doi.org/10.1098/rsos.171790', k:'paper', use:'핏: 키에서 다리가 차지하는 비율은 평균(0.491)보다 0.3~0.5 표준편차 긴 쪽을 선호. 옷이 아니라 몸 그림으로 한 실험이라, 허리선을 올리는 핏에 참고로만 사용'},
     unde:{t:'Should Your Undershirt Show?', by:'Real Men Real Style, 2026', u:'https://www.realmenrealstyle.com/should-undershirt-show/', k:'media', use:'흰 셔츠 안에는 피부색에 가까운 이너가 1순위, 회색이 2순위'},
   };
 
@@ -311,7 +329,7 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
   const g = (t,c,m) => ({t,c,m});
   const LOOKS = [
     {id:'L1',n:'LOOK 1',o:{outer:g('blou','charcoal','면'),top:g('turtle','black','울'),bottom:g('chino','beige','면'),shoes:g('retro','black','나일론'),bag:g('tote','black','가죽'),scarf:g('muff','mcheck','울'),belt:g('lea','black','가죽')}},
-    {id:'L2',n:'LOOK 2',o:{outer:g('field','khaki','면'),top:g('henley','dbrown','면'),bottom:g('fatig','black','면'),shoes:g('derby','black','가죽'),bag:g('tote','black','가죽'),scarf:g('muff','mstripe','울'),belt:g('lea','black','가죽')}},
+    {id:'L2',n:'LOOK 2',o:{outer:g('field','khaki','면'),top:g('henley','dbrown','면'),bottom:{...g('fatig','black','면'),f:'wide'},shoes:g('derby','black','가죽'),bag:g('tote','black','가죽'),scarf:g('muff','mstripe','울'),belt:g('lea','black','가죽')}},
     {id:'L3',n:'LOOK 3',o:{outer:g('blou','charcoal','울'),top:g('henley','black','면'),bottom:g('denim','cream','데님'),shoes:g('derby','black','가죽'),bag:g('tote','black','가죽'),belt:g('lea','black','가죽')}},
     {id:'L4',n:'LOOK 4',o:{outer:g('puffer','dbrown','코듀로이'),top:g('half','oat','울'),bottom:g('slacks','charcoal','울'),shoes:g('retro','black','나일론'),bag:g('tote','black','가죽'),scarf:g('muff','black','울')}},
     {id:'L5',n:'LOOK 5',o:{outer:g('balma','navy','울'),top:g('henley','dbrown','면'),bottom:g('denim','ldenim','데님'),shoes:g('derby','black','가죽'),bag:g('tote','black','가죽'),belt:g('lea','black','가죽')}},
@@ -449,6 +467,50 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
   }
   function score(o, cx, skip) { const {P,av,nr}=parts(o,cx,skip); let s=0,w=0; for (const k in P) { s+=W[k]*P[k]; w+=W[k]; } return {v:100*s/w,P,av,nr}; }
 
+  // ---------- 핏 짝 ----------
+  // 위(아우터나 상의)와 아래(하의)의 어울림 0~1. 순서와 이유는 출처에서, 숫자는 이 프로그램에서 정했다
+  const PAIRF = {
+    'crop|str': {v:.9,  s:['rmrl','esqd'], x:'짧은 겉옷이나 상의가 허리선을 올려 다리가 길어 보입니다. 곧은 바지라 단정합니다.'},
+    'crop|wide':{v:1,   s:['esqd','vgwd','mrpw'], x:'위가 짧을수록 넓은 바지와 길이 차이가 뚜렷합니다. 확인한 기사 3건이 함께 권하는 짝입니다.'},
+    'crop|ball':{v:1,   s:['vgbl'], x:'아래로 부푼 부피를 짧은 상의가 위에서 잡아 줍니다.'},
+    'reg|str':  {v:.96, s:['esqd','gqba'], x:'가장 기본인 짝입니다. 어떤 옷이든 크게 어긋나지 않습니다.'},
+    'reg|wide': {v:.93, s:['esqd','mrpw'], x:'몸에 맞는 상의가 넓은 바지의 균형을 잡습니다. 상의를 넣고 벨트로 허리를 잡으면 더 또렷합니다.'},
+    'reg|ball': {v:.9,  s:['vgbl'], x:'부푼 바지에는 몸에 맞는 상의를 넣어 입는 편이 안정적입니다.'},
+    'over|str': {v:.92, s:['gqfa'], x:'큰 상의를 곧은 바지가 받쳐 줍니다. 바지가 몸에 붙으면 다리가 가늘어 보이니 스트레이트가 알맞습니다.'},
+    'over|wide':{v:.8,  s:['gqfa','esqd'], x:'위아래를 모두 크게 입는 짝입니다. 오버사이즈 블레이저나 박시한 셔츠에 권하는 방식입니다. 위아래 부피 차이가 없어 이 프로그램은 조금 낮게 봅니다.'},
+    'over|ball':{v:.5,  s:['vgbl'], x:'위아래 부피가 겹칩니다. 상의를 정핏이나 크롭핏으로 바꾸는 편이 낫습니다.'},
+  };
+  // 사용자가 고르는 핏 비율
+  const SIL = {auto:{n:'알아서'}, up:{n:'짧게 & 넓게',u:['crop'],b:['wide','ball']}, easy:{n:'맞게 & 넓게',u:['reg'],b:['wide','ball']}, tidy:{n:'맞게 & 곧게',u:['reg'],b:['str']}, big:{n:'크게 & 곧게',u:['over'],b:['str']}, loose:{n:'크게 & 넓게',u:['over'],b:['wide']}};
+  const LONG = ['balma','coat','dcoat','duffle','trench','lpuff','field','pea'], TUCKS = ['dress','mock','breton','rugby','tank','ox','lshirt','dshirt','flan','turtle','henley','pleat','tee','polo','sshirt','pique'];
+  const f0 = (k,x) => x.f||Object.keys(FITS[k])[0];
+  // 긴 겉옷은 열었을 때 보이는 상의가 비율을 정한다
+  const upper = o => o.outer&&!LONG.includes(o.outer.t) ? 'outer' : 'top';
+  function silOf(o, cx={}) {
+    const b=f0('bottom',o.bottom), u=upper(o), uf=f0(u,o[u]), tf=f0('top',o.top), P=PAIRF[uf+'|'+b]; let v=P.v; const note=[];
+    if (o.outer) { const of=f0('outer',o.outer);
+      if (u==='top') v=.6*v+.4*PAIRF[of+'|'+b].v;
+      else if (tf==='over'&&of!=='over') { v-=of==='crop'?.24:.12; note.push('상의가 겉옷 밖으로 길게 나옵니다. 상의를 정핏이나 크롭핏으로 바꾸면 정리됩니다.'); }
+      else if (tf==='over') v-=.05; }
+    if (cx.occ==='work') { if (b==='ball') { v-=.12; note.push('벌룬 핏은 출근 차림으로는 개성이 강합니다.'); } if (tf==='crop') v-=.05; }
+    if (cx.style==='st'&&uf==='over'&&b==='wide') v+=.12;
+    return {u,uf,b,known:!!(o[u].f&&o.bottom.f),...P,v0:P.v,note,v:clamp(v)};
+  }
+  // 어깨선부터 발끝까지에서 위에 보이는 옷이 차지하는 몫. 평균 체형으로 어림한 값
+  function silRatio(o) { const u=upper(o), f=f0(u,o[u]); return u==='outer' ? {crop:.28,reg:.37,over:.41}[f] : {crop:.27,reg:TUCKS.includes(o.top.t)?.27:.36,over:.42}[f]; }
+  // 정해지지 않은 핏을 채운다. 색과 종류는 바꾸지 않는다. 옷장에서 온 옷(id)은 핏을 모르면 그대로 둔다
+  function dress(o, {cx={}, lock={}, seed=1, old=[]}={}) {
+    const ks=['outer','top','bottom'].filter(k=>o[k]), R=rng(seed^0x51F17), pref=SIL[cx.sil]?.u?SIL[cx.sil]:null;
+    const opts=ks.map(k => { const x=o[k], l=lock[k]?.f; if (x.f&&hasFit(k,x.t,x.f)) return [x.f]; if (hasFit(k,x.t,l)) return [l]; if (x.id) return [undefined]; return Object.keys(TYPES[k][x.t].fit); });
+    let L=[{}]; ks.forEach((k,i) => { L=L.flatMap(q=>opts[i].map(f=>({...q,[k]:f}))); });
+    const list=L.map(q => { const c={...o}; for (const k of ks) { const {f,...x}=o[k]; c[k]=q[k]?{...x,f:q[k]}:x; }
+      const s=silOf(c,cx); let e=(s.v-1)/.07; for (const k of ks) if (q[k]) e+=Math.log(TYPES[k][o[k].t].fit[q[k]]);
+      if (pref) { const can=['outer','top'].filter(k=>o[k]&&(q[k]||'reg')===pref.u[0]); if (!can.includes(s.u)) e-=can.length?4:12; if (!pref.b.includes(s.b)) e-=12; }
+      old.slice(0,6).forEach((h,i) => { if (!h?.bottom?.f) return; const p=silOf(h,cx); if (p.uf===s.uf&&p.b===s.b) e-=1.3*Math.exp(-i/2); else if (p.b===s.b) e-=.35*Math.exp(-i/2); });
+      return {c,w:Math.exp(e)}; });
+    return draw(list,R).c;
+  }
+
   // ---------- 생성 ----------
   const rng = seed => () => { seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
   const hash = s => { let h=2166136261; for (const c of s) h=Math.imul(h^c.charCodeAt(0),16777619); return h>>>0; };
@@ -456,13 +518,15 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
   function candidates(slot, cx, lk={}, closet) {
     let own = cx.scope==='closet' ? (closet||[]).filter(i=>i.slot===slot) : null;
     if (own && own.length) {
-      let L=own.map(i=>({c:i.c,t:i.t,m:i.m,id:i.id,w:1}));
+      let L=own.map(i=>({c:i.c,t:i.t,m:i.m,f:i.f,id:i.id,w:1}));
       let f=L.filter(x=>(!lk.c||x.c===lk.c)&&(!lk.t||x.t===lk.t)&&(!lk.m||x.m===lk.m)); if (f.length) L=f; else if (lk.c||lk.t||lk.m) L=null;
+      if (L&&lk.f) { const q=L.filter(x=>x.f===lk.f), r=L.filter(x=>!x.f&&hasFit(slot,x.t,lk.f)); L=q.length?q:r.length?r:lk.t?L:null; }
       if (L) { const ok=L.filter(x=>tempOff(TYPES[slot][x.t],cx.temp)<=3); return ok.length?ok:L; }
     }
     // 엄격한 조건부터 시도하고 후보가 없으면 상황, 스타일, 기온 순서로 조건을 푼다
     const core=['outer','top','bottom','shoes'].includes(slot), known=lk.c&&Object.values(TYPES[slot]).some(d=>d.c.includes(lk.c));
     const build = lv => { const L=[]; for (const [t,d] of Object.entries(TYPES[slot])) {
+      if (lk.f&&!lk.t&&!hasFit(slot,t,lk.f)) continue;
       if (lk.t ? lk.t!==t : (lv<3&&!inRange(d,cx.temp)) || (lv<2&&cx.style!=='all'&&!d.s.includes(cx.style)&&slot!=='belt'&&slot!=='inner') || (lv<2&&cx.occ==='work'&&d.grp==='반바지') || (lv<1&&core&&Math.abs(d.f-OCC[cx.occ].f)>2.2)) continue;
       let tw=d.w*Math.exp(-(((d.f-OCC[cx.occ].f)/1.25)**2)/2); if (['inner','scarf','hat','belt'].includes(slot)) tw=d.w;
       for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { const M=lk.m?d.m.filter(q=>q===lk.m):mats(slot,t,c).filter(q=>lv>1||cx.occ!=='work'||!WASH[q]||WASH[q].f<.3), ws=M.reduce((s,q)=>s+mw(t,q),0); for (const mm of M) L.push({c,t,m:mm,w:tw*COLORS[c].p*(slot==='shoes'&&COLORS[c].acc?.4:1)*mw(t,mm)/(lk.m&&!WASH[mm]?d.m.length:ws)}); } } return L; };
@@ -470,7 +534,7 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
     return L;
   }
   const draw = (L,R) => { let t=0; for (const x of L) t+=x.w; let r=R()*t; for (const x of L) if ((r-=x.w)<=0) return x; return L[L.length-1]; };
-  const strip = x => x && (x.id ? {c:x.c,t:x.t,m:x.m,id:x.id} : {c:x.c,t:x.t,m:x.m});
+  const strip = x => x && {c:x.c,t:x.t,m:x.m,...(x.f?{f:x.f}:{}),...(x.id?{id:x.id}:{})};
   // 사용 여부 결정
   function presence(cx, lock, R) {
     const p={top:1,bottom:1,shoes:1,bag:1,belt:1}, x=cx.temp;
@@ -478,7 +542,7 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
     p.inner = cx.inner==='on' ? 1 : cx.inner==='off' ? 0 : x<=8 ? 1 : 0;
     p.scarf = x<=4 ? R()<.85 : x<=8 ? R()<.6 : 0;
     p.hat = cx.occ==='work' ? 0 : R()<(cx.occ==='week'?.35:.12) && x<=30;
-    for (const k of SID) if (lock[k]) { if (lock[k].x===0) p[k]=0; else if (lock[k].x===1||lock[k].c||lock[k].t||lock[k].m) p[k]=1; }
+    for (const k of SID) if (lock[k]) { if (lock[k].x===0) p[k]=0; else if (lock[k].x===1||lock[k].c||lock[k].t||lock[k].m||lock[k].f) p[k]=1; }
     return p;
   }
   // 최근 착용과 겹치는 정도
@@ -504,7 +568,9 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
     const finish = o => { if (o._p.belt) o.belt=strip(beltFor(o,C.belt)); if (o._p.inner) o.inner=strip(innerFor(o,C.inner,cx)); return o; };
     const main=['outer','top','bottom','shoes','bag','scarf','hat'];
     const old=[...seen, ...wear.filter(h=>h.d<today).sort((a,b)=>a.d<b.d?1:-1).map(h=>h.o)].slice(0,12);
-    const val = o => { const s=score(o,cx); return flatten(s.v) - 12*s.av.length - repeat(o,wear,today) - stale(o,old); };
+    // 옷장 옷처럼 핏이 이미 정해진 짝이 안 어울리면 뒤로 미룬다
+    const misfit = o => { if (!o.top||!o.bottom?.f||!o[upper(o)].f) return 0; const u=upper(o), g=SIL[cx.sil]; return 26*Math.max(0,.9-silOf(o,cx).v) + (g?.u ? (g.u.includes(o[u].f)?0:9)+(g.b.includes(o.bottom.f)?0:9) : 0); };
+    const val = o => { const s=score(o,cx); return flatten(s.v) - 12*s.av.length - repeat(o,wear,today) - stale(o,old) - misfit(o); };
     const pool=[];
     for (let i=0;i<n;i++) { const p=presence(cx,lock,R), o={_p:p}; for (const k of main) if (p[k]&&C[k].length) o[k]=strip(draw(C[k],R)); finish(o); pool.push({o,v:val(o)}); }
     pool.sort((a,b)=>b.v-a.v);
@@ -512,7 +578,7 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
     for (const it of top) for (let pass=0;pass<2;pass++) for (const k of main) { if (!it.o[k]||C[k].length<2) continue; for (let j=0;j<12;j++) { const c=draw(C[k],R), o={...it.o,[k]:strip(c)}; finish(o); const v=val(o)+(R()-.5)*3; if (v>it.v) { it.o=o; it.v=v; } } }
     // 점수가 비슷한 후보 가운데 무작위로 골라 매일 달라지게 함
     top.forEach(t=>t.v=val(t.o)); top.sort((a,b)=>b.v-a.v); const best=top[0].v, cand=top.filter(t=>t.v>best-5); let tot=0; cand.forEach(t=>tot+=t.e=Math.exp((t.v-best)/2.2)); let r=R()*tot, pick=cand[0]; for (const t of cand) if ((r-=t.e)<=0) { pick=t; break; }
-    const {_p,...o}=pick.o; const out={}; for (const k of SID) if (o[k]) out[k]=o[k]; return out;
+    const {_p,...o}=pick.o; const out={}; for (const k of SID) if (o[k]) out[k]=o[k]; return dress(out,{cx,lock,seed,old});
   }
   // 색을 하나씩 바꿨을 때의 점수. 색 고르는 화면에서 사용
   function colorScores(slot, o, cx, closet) {
@@ -545,6 +611,6 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
   }
   const title = o => { const ak=o.outer?'outer':'top', a=o[ak], b=o.bottom, A=cname(a.c,ak,a.t); return a.c===b.c&&o.outer ? [A,cname(o.top.c,'top',o.top.t)] : [A,cname(b.c,'bottom',b.t)]; };
 
-  return {WASH,isDenim,mats,cname,wish,GOOD,SHEER,COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,PINS,PIN,pinUrl,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
+  return {FITS,hasFit,PAIRF,SIL,silOf,silRatio,upper,dress,WASH,isDenim,mats,cname,wish,GOOD,SHEER,COLORS,CID,TYPES,GROUPS,SLOTS,SID,OPTIONAL,OCC,STYLE,SRC,EV,LOOKS,MEDIA,PINS,PIN,pinUrl,REFS,AVOID,W,WN,cal,pair,key,score,generate,candidates,colorScores,title,repeat,hash,rng,simTo,midIndex,tempOff,dE,flat};
 })();
 if (typeof module!=='undefined') module.exports=Engine;

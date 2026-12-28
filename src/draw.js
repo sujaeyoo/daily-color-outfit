@@ -10,6 +10,21 @@ const Draw = (() => {
     const m=([x,y])=>[740-x,y]; let r=''; for (let i=segs.length-1;i>=0;i--) { const s=segs[i],to=m(pts[i]); if (i===segs.length-1) r+=`L${m(pts[i+1])}`; r+= s.length===2?`L${to}`:`C${m([s[2],s[3]])} ${m([s[0],s[1]])} ${to}`; } return d+r+'Z'; };
   const both = s => `${s}<g transform="matrix(-1 0 0 1 740 0)">${s}</g>`;
 
+  // 핏: 기본 그림의 좌표를 옮겨 넓히거나 줄인다. fn은 원래 좌표를 받아 새 좌표를 준다
+  const lerp = (P,y) => { if (y<=P[0][0]) return P[0][1]; for (let i=1;i<P.length;i++) if (y<=P[i][0]) { const [a,b]=P[i-1],[c,d]=P[i]; return b+(d-b)*(y-a)/(c-a); } return P[P.length-1][1]; };
+  const warpD = (d,fn) => { let x=0,y=0,out=''; const r=v=>+v.toFixed(1);
+    for (const [,c,a] of d.matchAll(/([MLCQHVZmlchvqz])([^MLCQHVZmlchvqz]*)/g)) { const n=(a.match(/-?\d*\.?\d+/g)||[]).map(Number);
+      if (c==='H'||c==='V') { for (const v of n) { if (c==='H') x=v; else y=v; const q=fn(x,y); out+=`L${r(q[0])} ${r(q[1])}`; } }
+      else if (c==='M'||c==='L'||c==='C'||c==='Q') { const q=[]; for (let i=0;i<n.length;i+=2) { const p=fn(n[i],n[i+1]); q.push(`${r(p[0])} ${r(p[1])}`); } if (n.length) { x=n[n.length-2]; y=n[n.length-1]; } out+=c+q.join(' '); }
+      else { if (c==='h') x+=n.reduce((s,v)=>s+v,0); else if (c==='v') y+=n.reduce((s,v)=>s+v,0); else if (c!=='Z'&&c!=='z'&&n.length) { x+=n[n.length-2]; y+=n[n.length-1]; } out+=c+a; } }
+    return out; };
+  const warp = (s,fn) => s.replace(/( d=")([^"]+)"/g,(_,p,d)=>p+warpD(d,fn)+'"').replace(/ cx="(-?[\d.]+)" cy="(-?[\d.]+)"/g,(_,a,b)=>{const q=fn(+a,+b);return ` cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}"`;}).replace(/<rect x="(-?[\d.]+)" y="(-?[\d.]+)"/g,(_,a,b)=>{const q=fn(+a,+b);return `<rect x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}"`;});
+  // 상의와 아우터: 몸판은 밑단 높이(from에서 to로)를, 전체는 폭(sx)을 바꾼다. 소매는 몸판과 따로 움직인다
+  const bodyFit = (sx,from,to,sl,all) => (x,y) => { const s=x-370, w=1+(sx-1)*Math.max(0,Math.min(1,(y-90)/90)), body=all||Math.abs(s)<=141, k=body?(to-240)/(from-240):sl; return [370+s*w, y>240?240+(y-240)*k:y]; };
+  // 하의: 다리 안쪽 선을 기준으로 통을 바꾼다. 숫자는 높이마다 통에 곱하는 값
+  const LEG = {str:[[420,1],[470,.93],[560,.83],[640,.76],[730,.72],[800,.73],[892,.88]], wide:[[420,1],[470,1.02],[560,1.05],[640,1.07],[730,1.1],[800,1.16],[892,1.42]], ball:[[420,1],[470,1.12],[560,1.24],[640,1.3],[730,1.24],[800,1.04],[850,.9],[892,.8]]};
+  const legFit = f => (x,y) => { const s=x-370, a=Math.abs(s), i=y<566?0:Math.min(20,(y-566)/16.3); return a<=i ? [x,y] : [370+Math.sign(s)*(i+(a-i)*lerp(LEG[f],y)), y]; };
+
   function svg(o, opt={}) {
     const id='f'+(++uid), lite=opt.lite, defs=[]; let nclip=0;
     const pat = (key,w,h,body,tr='') => { defs.push(`<pattern id="${id}${key}" width="${w}" height="${h}" patternUnits="userSpaceOnUse" patternTransform="${tr}">${body}</pattern>`); return `url(#${id}${key})`; };
@@ -101,7 +116,8 @@ const Draw = (() => {
       return cloth('top',x,d,fold,e); };
 
     // ---- 아우터 ----
-    const outer = x => { const g=Engine.TYPES.outer[x.t].g, t=tone(hexOf(x)), H={long:706,coat:690,dcoat:690,lpuff:712,duffle:610,pea:496,hoodz:462,field:560,blazer:486,chore:470,cardi:470}[g]||440, long=H>600, fb=long?296:H>500?312:322, sb=long?206:230;
+    const hemOf = x => ({long:706,coat:690,dcoat:690,lpuff:712,duffle:610,pea:496,hoodz:462,field:560,blazer:486,chore:470,cardi:470})[Engine.TYPES.outer[x.t].g]||440;
+    const outer = x => { const g=Engine.TYPES.outer[x.t].g, t=tone(hexOf(x)), H=hemOf(x), long=H>600, fb=long?296:H>500?312:322, sb=long?206:230;
       const rib=g==='ma1'||g==='varsi'||g==='hoodz', pf=g==='puffer'||g==='lpuff', hd=['lpuff','duffle','hoodz'].includes(g);
       const d=`M328 84L244 108C${pf?'176 122 144 200 132 320':'186 128 160 210 146 330'}L${pf?'132 414':'136 414'}${pf?'C150 428 180 430 200 424':'L198 428'}C212 360 226 300 238 258${long?`C234 420 220 580 ${sb} ${H}`:`L${sb} ${H}`}L${fb} ${H+8}C${fb+8} ${H-160} 334 300 337 150Z`;
       const vd=`M328 84L262 104C246 122 240 134 240 160C246 196 242 230 238 258L${sb} ${H}L${fb} ${H+8}C${fb+8} ${H-160} 334 300 337 150Z`;
@@ -228,11 +244,18 @@ const Draw = (() => {
     const beltRoll = x => { const t=tone(hexOf(x)), s='M0 0C14-6 20 12 4 18C-18 24-26-4-10-18C12-34 40-12 32 14C24 42-20 44-36 20C-50-6-34-40-4-44'; return `<g transform="translate(96 560)"><path d="${s}" fill="none" stroke="${t.lo}" stroke-width="13"/><path d="${s}" fill="none" stroke="${t.f}" stroke-width="9.6"/><path d="${s}" fill="none" stroke="${t.hi}" stroke-width="1.6" opacity=".6"/>${wv(x,s,9)}<rect x="-10" y="-56" width="26" height="24" rx="4" fill="none" stroke="#c6c4bd" stroke-width="4.6"/></g>`; };
     const inner = x => { const ig=Engine.TYPES.inner[x.t].g; const ln=`<path d="${ig==='foldv'?'M-24-58L0-20L24-58':'M-26-58C-18-34 18-34 26-58'}" fill="none" stroke="LN" stroke-width="5"/><path d="M-70 18C-20 26 30 24 70 16" ${st}/><path d="M-70-10H-52" ${st} opacity=".5"/>`; return `<g transform="translate(622 818) rotate(7)">${cloth('inner',x,ig==='folds'?'M-48-58H-30C-24-30 24-30 30-58H48C48-34 58-20 72-14L74 52C30 62-30 62-74 52L-72-14C-58-20-48-34-48-58Z':ig==='foldv'?'M-72-52C-60-60-40-60-26-58L0-18L26-58C40-60 60-60 72-52L74 52C30 62-30 62-74 52Z':'M-72-52C-60-60-40-60-26-58C-16-40 16-40 26-58C40-60 60-60 72-52L74 52C30 62-30 62-74 52Z','<path d="M-50-20C-20-6 20-6 50-20" stroke="LO" stroke-width="10" opacity=".35"/>',ln)}</g>`; };
 
-    const tk=o.top&&TUCK[Engine.TYPES.top[o.top.t].g], parts={};
-    if (o.bottom) parts.bottom=bottom(o.bottom);
+    // 핏이 정해진 옷은 그린 뒤 모양을 바꾼다. 오려 내는 틀(clipPath)도 함께 바꾼다
+    const shaped = (draw,fn) => { const n0=defs.length, s=draw(); if (!fn) return s; for (let i=n0;i<defs.length;i++) if (defs[i].startsWith('<clipPath')) defs[i]=warp(defs[i],fn); return warp(s,fn); };
+    // 넣어 입는 상의도 혼자 그릴 때는 정핏의 원래 길이를 보여 크롭핏과 구분한다
+    const topFit = x => { const g=Engine.TYPES.top[x.t].g, by=g==='kvest'?440:TUCK[g]?404:446; if (!x.f) return null; if (x.f==='reg') return TUCK[g]&&!o.bottom ? bodyFit(1,404,446,1) : null; return x.f==='over'?bodyFit(1.12,by,476,1.05):bodyFit(1.05,by,403,1); };
+    const outFit = x => { if (!x.f||x.f==='reg') return null; const H=hemOf(x); return x.f==='crop'?bodyFit(1.04,H,396,.97):H>540?bodyFit(1.12,H,H+18,1.03,1):bodyFit(1.13,H,H+30,1.06); };
+    const legs = x => LEG[x.f]&&!(x.f==='ball'&&['shorts','sshort'].includes(Engine.TYPES.bottom[x.t].g)) ? legFit(x.f) : null;
+    // 넣어 입는지: 오버핏은 빼서 입고, 크롭핏은 허리에서 끝난다
+    const tk=o.top&&(o.top.f==='over'?0:o.top.f==='crop'?1:TUCK[Engine.TYPES.top[o.top.t].g]), parts={};
+    if (o.bottom) parts.bottom=shaped(()=>bottom(o.bottom),legs(o.bottom));
     if (o.belt&&tk) parts.belt=beltOn(o.belt);
-    if (o.top) parts.top=top(o.top,!o.outer||o.outer.t==='vest');
-    if (o.outer) parts.outer=outer(o.outer);
+    if (o.top) parts.top=shaped(()=>top(o.top,!o.outer||o.outer.t==='vest'),topFit(o.top));
+    if (o.outer) parts.outer=shaped(()=>outer(o.outer),outFit(o.outer));
     if (o.scarf) parts.scarf=scarf(o.scarf);
     if (o.bag) parts.bag=bag(o.bag);
     if (o.hat) parts.hat=hat(o.hat);
@@ -252,6 +275,8 @@ const Draw = (() => {
   const BOX = {outer:'110 10 520 722',top:'140 26 460 432',bottom:'212 384 316 512',shoes:'24 620 210 272',bag:'470 376 270 330',scarf:'280 50 200 300',hat:'536 46 184 156',belt:'44 500 104 120',inner:'530 740 184 150'};
   // 긴 아우터가 아니면 윗부분만 크게 보여 준다
   const box = (k,t) => k==='outer' && !['balma','coat','trench','field','dcoat','lpuff','duffle'].includes(t) ? '110 24 520 500' : BOX[k];
-  return {svg,PIN,BOX,box,mix};
+  // 핏 고르기 화면에서는 가장 넓은 핏까지 들어오게 자른다
+  const fitBox = (k,t) => k==='bottom' ? '180 384 380 516' : k==='top' ? '84 20 572 474' : ['balma','coat','trench','field','dcoat','lpuff','duffle'].includes(t) ? '84 10 572 740' : '84 10 572 520';
+  return {svg,PIN,BOX,box,fitBox,mix};
 })();
 if (typeof module!=='undefined') module.exports=Draw;
