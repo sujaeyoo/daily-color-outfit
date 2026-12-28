@@ -465,7 +465,7 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
     const build = lv => { const L=[]; for (const [t,d] of Object.entries(TYPES[slot])) {
       if (lk.t ? lk.t!==t : (lv<3&&!inRange(d,cx.temp)) || (lv<2&&cx.style!=='all'&&!d.s.includes(cx.style)&&slot!=='belt'&&slot!=='inner') || (lv<2&&cx.occ==='work'&&d.grp==='반바지') || (lv<1&&core&&Math.abs(d.f-OCC[cx.occ].f)>2.2)) continue;
       let tw=d.w*Math.exp(-(((d.f-OCC[cx.occ].f)/1.25)**2)/2); if (['inner','scarf','hat','belt'].includes(slot)) tw=d.w;
-      for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { const M=lk.m?d.m.filter(q=>q===lk.m):mats(slot,t,c).filter(q=>lv>1||cx.occ!=='work'||!WASH[q]||WASH[q].f<.3), ws=M.reduce((s,q)=>s+mw(t,q),0); for (const mm of M) L.push({c,t,m:mm,w:tw*COLORS[c].p*mw(t,mm)/(lk.m&&!WASH[mm]?d.m.length:ws)}); } } return L; };
+      for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { const M=lk.m?d.m.filter(q=>q===lk.m):mats(slot,t,c).filter(q=>lv>1||cx.occ!=='work'||!WASH[q]||WASH[q].f<.3), ws=M.reduce((s,q)=>s+mw(t,q),0); for (const mm of M) L.push({c,t,m:mm,w:tw*COLORS[c].p*(slot==='shoes'&&COLORS[c].acc?.4:1)*mw(t,mm)/(lk.m&&!WASH[mm]?d.m.length:ws)}); } } return L; };
     let L=[]; for (let lv=0;lv<3&&!L.length;lv++) L=build(lv); if (!L.length) L=build(3).sort((a,b)=>tempOff(TYPES[slot][a.t],cx.temp)-tempOff(TYPES[slot][b.t],cx.temp)); if (!L.length&&lk.m) return candidates(slot,cx,{...lk,m:undefined},closet);
     return L;
   }
@@ -488,14 +488,23 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
       const v=w?s/w:0, k=h.k??1; pen+=20*k*v*v*v*Math.exp(-(d-1)/4); if (['outer','top','bottom'].every(q=>(o[q]||{}).c===(h.o[q]||{}).c)) pen+=16; if (k===1&&d<=2&&o.top&&h.o.top&&o.top.c===h.o.top.c&&o.top.t===h.o.top.t) pen+=5; }
     return pen;
   }
+  // 점수가 FLAT을 넘으면 거의 같은 값으로 본다. 최고점만 좇으면 늘 같은 색이 나오기 때문
+  const FLAT=86, flatten=v=>v<=FLAT?v:FLAT+.12*(v-FLAT);
+  // 최근에 보여 준 색과 겹치는 정도. seen은 최근 것부터
+  function stale(o, seen) {
+    if (!seen.length) return 0; let near=0, pen=0; const Z=seen.reduce((a,_,i)=>a+Math.exp(-i/6),0), S=[['outer',.33],['top',.33],['bottom',.27],['shoes',.07]];
+    const f=[0,0,0,0]; seen.forEach((h,i) => { let s=0,w=0; S.forEach(([k,x],j) => { const a=o[k],b=h[k]; if (!a&&!b) return; w+=x; const q=a&&b?Math.exp(-dE(a.c,b.c)/9):0; s+=x*q; f[j]+=q*Math.exp(-i/6)/Z; }); near=Math.max(near,(w?s/w:0)*Math.exp(-i/10)); });
+    S.forEach(([,x],j)=>pen+=x*f[j]); return 24*pen+9*near*near;
+  }
   function beltFor(o,cands) { const br=[o.shoes,o.bag].filter(x=>x&&['가죽','스웨이드'].includes(x.m)&&BRN.includes(x.c)).length, bk=[o.shoes,o.bag].filter(x=>x&&BLK.includes(x.c)).length; const want = o.shoes&&['가죽','스웨이드'].includes(o.shoes.m)&&BRN.includes(o.shoes.c)&&br>=bk ? ['dbrown','brown'] : ['black']; return cands.find(x=>want.includes(x.c)&&x.t==='lea')||cands.find(x=>want.includes(x.c))||cands[0]; }
   function innerFor(o,cands,cx) { const lightShirt=o.top&&SHEER.includes(o.top.t)&&COLORS[o.top.c].L>78; const want=lightShirt?['oat','grey','white']:o.top&&COLORS[o.top.c].L<45?['black','grey','oat']:['white','grey','oat','black']; for (const c of want) { const f=cands.find(x=>x.c===c); if (f) return f; } return cands[0]; }
 
-  function generate({cx, lock={}, seed=1, wear=[], today, closet=[], n=150, climb=8}) {
+  function generate({cx, lock={}, seed=1, wear=[], seen=[], today, closet=[], n=150, climb=8}) {
     const R=rng(seed), C={}; for (const k of SID) C[k]=candidates(k,cx,lock[k]&&lock[k].x!==0?lock[k]:{},closet);
     const finish = o => { if (o._p.belt) o.belt=strip(beltFor(o,C.belt)); if (o._p.inner) o.inner=strip(innerFor(o,C.inner,cx)); return o; };
     const main=['outer','top','bottom','shoes','bag','scarf','hat'];
-    const val = o => score(o,cx).v - repeat(o,wear,today);
+    const old=[...seen, ...wear.filter(h=>h.d<today).sort((a,b)=>a.d<b.d?1:-1).map(h=>h.o)].slice(0,12);
+    const val = o => { const s=score(o,cx); return flatten(s.v) - 12*s.av.length - repeat(o,wear,today) - stale(o,old); };
     const pool=[];
     for (let i=0;i<n;i++) { const p=presence(cx,lock,R), o={_p:p}; for (const k of main) if (p[k]&&C[k].length) o[k]=strip(draw(C[k],R)); finish(o); pool.push({o,v:val(o)}); }
     pool.sort((a,b)=>b.v-a.v);

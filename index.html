@@ -219,7 +219,7 @@ select{min-height:46px;width:100%;padding:8px 12px;border:1.5px solid var(--edge
 <main id="v-log" hidden><section class="band"><div class="wrap"><h2>착용 기록</h2><p class="lead">최근 14일 안에 입은 조합과 비슷할수록 추천 점수를 깎습니다. 어제 입은 조합을 가장 크게 깎습니다. 추천만 받고 기록하지 않은 조합도 겹치지 않게 합니다.</p><div id="llist"></div></div></section></main>
 
 <main id="v-formula" hidden>
- <section class="band dark"><div class="wrap"><h2>조합 점수 100점의 구성</h2><p class="lead">레퍼런스에 실제로 나온 색 쌍을 가장 크게 봅니다. 나머지는 색채 연구와 남성복 매체의 규칙으로 채웁니다. 배점은 연구 결과가 아니라 이 프로그램을 설계하며 정한 값입니다.</p><ul class="w" id="weights"></ul></div></section>
+ <section class="band dark"><div class="wrap"><h2>조합 점수 100점의 구성</h2><p class="lead">레퍼런스에 실제로 나온 색 쌍을 가장 크게 봅니다. 나머지는 색채 연구와 남성복 매체의 규칙으로 채웁니다. 배점은 연구 결과가 아니라 이 프로그램을 설계하며 정한 값입니다. 86점을 넘으면 비슷하게 좋은 조합으로 보고, 최근에 덜 나온 색을 먼저 추천합니다.</p><ul class="w" id="weights"></ul></div></section>
  <section class="band"><div class="wrap"><h2>색 하나를 고르면 근거가 있는 짝</h2><p class="lead">출처에 함께 나온 색만 보여 줍니다. 막대는 근거의 양입니다. 선호 LOOK은 2.2배, 핀터레스트는 절반으로 셉니다.</p><div style="margin-top:20px" class="sws" id="pcol"></div><ul class="partner" id="plist"></ul></div></section>
  <section class="band alt"><div class="wrap"><h2>검증 결과와 한계</h2><div class="facts num" id="facts"></div>
   <ul class="lead" style="display:grid;gap:8px;margin-top:26px">
@@ -769,7 +769,7 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
     const build = lv => { const L=[]; for (const [t,d] of Object.entries(TYPES[slot])) {
       if (lk.t ? lk.t!==t : (lv<3&&!inRange(d,cx.temp)) || (lv<2&&cx.style!=='all'&&!d.s.includes(cx.style)&&slot!=='belt'&&slot!=='inner') || (lv<2&&cx.occ==='work'&&d.grp==='반바지') || (lv<1&&core&&Math.abs(d.f-OCC[cx.occ].f)>2.2)) continue;
       let tw=d.w*Math.exp(-(((d.f-OCC[cx.occ].f)/1.25)**2)/2); if (['inner','scarf','hat','belt'].includes(slot)) tw=d.w;
-      for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { const M=lk.m?d.m.filter(q=>q===lk.m):mats(slot,t,c).filter(q=>lv>1||cx.occ!=='work'||!WASH[q]||WASH[q].f<.3), ws=M.reduce((s,q)=>s+mw(t,q),0); for (const mm of M) L.push({c,t,m:mm,w:tw*COLORS[c].p*mw(t,mm)/(lk.m&&!WASH[mm]?d.m.length:ws)}); } } return L; };
+      for (const c of lk.c ? (d.c.includes(lk.c)||lk.t||!known?[lk.c]:[]) : d.c) { const M=lk.m?d.m.filter(q=>q===lk.m):mats(slot,t,c).filter(q=>lv>1||cx.occ!=='work'||!WASH[q]||WASH[q].f<.3), ws=M.reduce((s,q)=>s+mw(t,q),0); for (const mm of M) L.push({c,t,m:mm,w:tw*COLORS[c].p*(slot==='shoes'&&COLORS[c].acc?.4:1)*mw(t,mm)/(lk.m&&!WASH[mm]?d.m.length:ws)}); } } return L; };
     let L=[]; for (let lv=0;lv<3&&!L.length;lv++) L=build(lv); if (!L.length) L=build(3).sort((a,b)=>tempOff(TYPES[slot][a.t],cx.temp)-tempOff(TYPES[slot][b.t],cx.temp)); if (!L.length&&lk.m) return candidates(slot,cx,{...lk,m:undefined},closet);
     return L;
   }
@@ -792,14 +792,23 @@ pn25: rust+black black+beige green+butter green+beige khaki+white`;
       const v=w?s/w:0, k=h.k??1; pen+=20*k*v*v*v*Math.exp(-(d-1)/4); if (['outer','top','bottom'].every(q=>(o[q]||{}).c===(h.o[q]||{}).c)) pen+=16; if (k===1&&d<=2&&o.top&&h.o.top&&o.top.c===h.o.top.c&&o.top.t===h.o.top.t) pen+=5; }
     return pen;
   }
+  // 점수가 FLAT을 넘으면 거의 같은 값으로 본다. 최고점만 좇으면 늘 같은 색이 나오기 때문
+  const FLAT=86, flatten=v=>v<=FLAT?v:FLAT+.12*(v-FLAT);
+  // 최근에 보여 준 색과 겹치는 정도. seen은 최근 것부터
+  function stale(o, seen) {
+    if (!seen.length) return 0; let near=0, pen=0; const Z=seen.reduce((a,_,i)=>a+Math.exp(-i/6),0), S=[['outer',.33],['top',.33],['bottom',.27],['shoes',.07]];
+    const f=[0,0,0,0]; seen.forEach((h,i) => { let s=0,w=0; S.forEach(([k,x],j) => { const a=o[k],b=h[k]; if (!a&&!b) return; w+=x; const q=a&&b?Math.exp(-dE(a.c,b.c)/9):0; s+=x*q; f[j]+=q*Math.exp(-i/6)/Z; }); near=Math.max(near,(w?s/w:0)*Math.exp(-i/10)); });
+    S.forEach(([,x],j)=>pen+=x*f[j]); return 24*pen+9*near*near;
+  }
   function beltFor(o,cands) { const br=[o.shoes,o.bag].filter(x=>x&&['가죽','스웨이드'].includes(x.m)&&BRN.includes(x.c)).length, bk=[o.shoes,o.bag].filter(x=>x&&BLK.includes(x.c)).length; const want = o.shoes&&['가죽','스웨이드'].includes(o.shoes.m)&&BRN.includes(o.shoes.c)&&br>=bk ? ['dbrown','brown'] : ['black']; return cands.find(x=>want.includes(x.c)&&x.t==='lea')||cands.find(x=>want.includes(x.c))||cands[0]; }
   function innerFor(o,cands,cx) { const lightShirt=o.top&&SHEER.includes(o.top.t)&&COLORS[o.top.c].L>78; const want=lightShirt?['oat','grey','white']:o.top&&COLORS[o.top.c].L<45?['black','grey','oat']:['white','grey','oat','black']; for (const c of want) { const f=cands.find(x=>x.c===c); if (f) return f; } return cands[0]; }
 
-  function generate({cx, lock={}, seed=1, wear=[], today, closet=[], n=150, climb=8}) {
+  function generate({cx, lock={}, seed=1, wear=[], seen=[], today, closet=[], n=150, climb=8}) {
     const R=rng(seed), C={}; for (const k of SID) C[k]=candidates(k,cx,lock[k]&&lock[k].x!==0?lock[k]:{},closet);
     const finish = o => { if (o._p.belt) o.belt=strip(beltFor(o,C.belt)); if (o._p.inner) o.inner=strip(innerFor(o,C.inner,cx)); return o; };
     const main=['outer','top','bottom','shoes','bag','scarf','hat'];
-    const val = o => score(o,cx).v - repeat(o,wear,today);
+    const old=[...seen, ...wear.filter(h=>h.d<today).sort((a,b)=>a.d<b.d?1:-1).map(h=>h.o)].slice(0,12);
+    const val = o => { const s=score(o,cx); return flatten(s.v) - 12*s.av.length - repeat(o,wear,today) - stale(o,old); };
     const pool=[];
     for (let i=0;i<n;i++) { const p=presence(cx,lock,R), o={_p:p}; for (const k of main) if (p[k]&&C[k].length) o[k]=strip(draw(C[k],R)); finish(o); pool.push({o,v:val(o)}); }
     pool.sort((a,b)=>b.v-a.v);
@@ -1159,7 +1168,7 @@ async function connect(){
 
 // ---------- 추천 ----------
 const recent=(d=today)=>[...wear,...shown.filter(h=>!wear.some(w=>w.d===h.d)).map(h=>({...h,k:.6}))].filter(h=>h.d!==d);
-const make=(lk,seed,day=today,w=recent(day),temp=cfg.temp)=>E.generate({cx:{...cx(),temp},lock:lk,seed,wear:w,today:day,closet});
+const make=(lk,seed,day=today,w=recent(day),temp=cfg.temp,seen=[])=>E.generate({cx:{...cx(),temp},lock:lk,seed,wear:w,seen,today:day,closet});
 const seed=(d,k)=>E.hash([d,k,cfg.occ,cfg.style,cfg.skin,cfg.scope,cfg.temp,JSON.stringify(lock)].join('|'));
 function setFit(o,push=true){ if(push&&outfit){hist.push({outfit,lock:JSON.parse(JSON.stringify(lock))});if(hist.length>40)hist.shift();} fresh=new Set(SID.filter(k=>JSON.stringify(outfit?.[k])!==JSON.stringify(o[k]))); outfit=o; shown=shown.filter(h=>h.d!==today).concat({d:today,o}).slice(-14); }
 // ---------- 날씨 ----------
@@ -1184,11 +1193,11 @@ function useWx(){ const d=dayWx(today); if(!d)return; const mark=today+pkey(), f
   if(moved&&!wear.some(w=>w.d===today))roll(touched);else{drawToday();save();} }
 function locate(quiet){ if(!navigator.geolocation)return quiet||toast('이 브라우저는 위치를 알려 주지 않습니다. 도시를 골라 주세요.');
   navigator.geolocation.getCurrentPosition(g=>{const r=v=>Math.round(v*100)/100,p={lat:r(g.coords.latitude),lon:r(g.coords.longitude)};if(quiet&&cfg.pos&&Math.hypot(p.lat-cfg.pos.lat,p.lon-cfg.pos.lon)<.05)return;cfg.pos=p;cfg.loc='me';cfg.auto=1;save();loadWx();},()=>{if(!quiet)toast('위치를 받지 못했습니다. 도시를 골라 주세요.');drawCond();},{maximumAge:6e5,timeout:12000}); }
-function roll(push=true,soft){ // soft: 이번 계산에만 쓰는 임시 고정
+function roll(push=true,soft,seen){ // soft: 이번 계산에만 쓰는 임시 고정. seen: 방금까지 보여 준 조합
   const lk=JSON.parse(JSON.stringify(lock)); for(const k in soft||{}) lk[k]={...soft[k],...lk[k]};
-  setFit(make(lk,seed(today,n)),push); drawToday(); save(); }
+  setFit(make(lk,seed(today,n),today,recent(today),cfg.temp,seen),push); drawToday(); save(); }
 const act={
-  next(){n++; const before=JSON.stringify(outfit); roll(); for(let i=0;i<4&&JSON.stringify(outfit)===before;i++){n++;hist.pop();roll();}},
+  next(){n++; const before=JSON.stringify(outfit), seen=[outfit,...hist.slice(-11).reverse().map(h=>h.outfit)].filter(Boolean); roll(true,null,seen); for(let i=0;i<4&&JSON.stringify(outfit)===before;i++){n++;hist.pop();roll(true,null,seen);}},
   back(){const h=hist.pop();if(!h)return;lock=h.lock;fresh=new Set();outfit=h.outfit;setFit(outfit,false);drawToday();save();},
   clear(){const old=lock;lock={};if(cfg.outer!=='auto'||cfg.inner!=='auto'){cfg.outer='auto';cfg.inner='auto';}drawToday();save();toast('고정을 모두 풀었습니다.',()=>{lock=old;drawToday();save();});},
   open(d){open=open===d.slot?null:d.slot;allc=false;grp={};drawRows();if(!open)$('r-'+d.slot).scrollIntoView({block:'nearest'});},

@@ -55,7 +55,7 @@ async function connect(){
 
 // ---------- 추천 ----------
 const recent=(d=today)=>[...wear,...shown.filter(h=>!wear.some(w=>w.d===h.d)).map(h=>({...h,k:.6}))].filter(h=>h.d!==d);
-const make=(lk,seed,day=today,w=recent(day),temp=cfg.temp)=>E.generate({cx:{...cx(),temp},lock:lk,seed,wear:w,today:day,closet});
+const make=(lk,seed,day=today,w=recent(day),temp=cfg.temp,seen=[])=>E.generate({cx:{...cx(),temp},lock:lk,seed,wear:w,seen,today:day,closet});
 const seed=(d,k)=>E.hash([d,k,cfg.occ,cfg.style,cfg.skin,cfg.scope,cfg.temp,JSON.stringify(lock)].join('|'));
 function setFit(o,push=true){ if(push&&outfit){hist.push({outfit,lock:JSON.parse(JSON.stringify(lock))});if(hist.length>40)hist.shift();} fresh=new Set(SID.filter(k=>JSON.stringify(outfit?.[k])!==JSON.stringify(o[k]))); outfit=o; shown=shown.filter(h=>h.d!==today).concat({d:today,o}).slice(-14); }
 // ---------- 날씨 ----------
@@ -80,11 +80,11 @@ function useWx(){ const d=dayWx(today); if(!d)return; const mark=today+pkey(), f
   if(moved&&!wear.some(w=>w.d===today))roll(touched);else{drawToday();save();} }
 function locate(quiet){ if(!navigator.geolocation)return quiet||toast('이 브라우저는 위치를 알려 주지 않습니다. 도시를 골라 주세요.');
   navigator.geolocation.getCurrentPosition(g=>{const r=v=>Math.round(v*100)/100,p={lat:r(g.coords.latitude),lon:r(g.coords.longitude)};if(quiet&&cfg.pos&&Math.hypot(p.lat-cfg.pos.lat,p.lon-cfg.pos.lon)<.05)return;cfg.pos=p;cfg.loc='me';cfg.auto=1;save();loadWx();},()=>{if(!quiet)toast('위치를 받지 못했습니다. 도시를 골라 주세요.');drawCond();},{maximumAge:6e5,timeout:12000}); }
-function roll(push=true,soft){ // soft: 이번 계산에만 쓰는 임시 고정
+function roll(push=true,soft,seen){ // soft: 이번 계산에만 쓰는 임시 고정. seen: 방금까지 보여 준 조합
   const lk=JSON.parse(JSON.stringify(lock)); for(const k in soft||{}) lk[k]={...soft[k],...lk[k]};
-  setFit(make(lk,seed(today,n)),push); drawToday(); save(); }
+  setFit(make(lk,seed(today,n),today,recent(today),cfg.temp,seen),push); drawToday(); save(); }
 const act={
-  next(){n++; const before=JSON.stringify(outfit); roll(); for(let i=0;i<4&&JSON.stringify(outfit)===before;i++){n++;hist.pop();roll();}},
+  next(){n++; const before=JSON.stringify(outfit), seen=[outfit,...hist.slice(-11).reverse().map(h=>h.outfit)].filter(Boolean); roll(true,null,seen); for(let i=0;i<4&&JSON.stringify(outfit)===before;i++){n++;hist.pop();roll(true,null,seen);}},
   back(){const h=hist.pop();if(!h)return;lock=h.lock;fresh=new Set();outfit=h.outfit;setFit(outfit,false);drawToday();save();},
   clear(){const old=lock;lock={};if(cfg.outer!=='auto'||cfg.inner!=='auto'){cfg.outer='auto';cfg.inner='auto';}drawToday();save();toast('고정을 모두 풀었습니다.',()=>{lock=old;drawToday();save();});},
   open(d){open=open===d.slot?null:d.slot;allc=false;grp={};drawRows();if(!open)$('r-'+d.slot).scrollIntoView({block:'nearest'});},
